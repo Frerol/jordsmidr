@@ -26,22 +26,41 @@ A **time interval** (an entity's existence, a value's validity, an event's durat
 
 This refines ADR-0008, which stored dates directly on the internal scale. ADR-0008 will be updated when the architecture is revised.
 
-## 2. Astronomy and calendars
+## 2. Absolute time and local time
 
-There is a difference between:
-- **astronomy**: physical facts of a space, the same for every culture: length of the day, length of the year (one orbit), moons and their periods, the start of the day (midnight, sunset);
-- **calendars**: cultural conventions defined on top of astronomy, which can be imprecise, be reformed, or drift relative to the seasons.
+### Absolute time
+The world defines **absolute time**: the internal scale, the world epoch and the units of the absolute calendar (the length of an "absolute day" and of an "absolute year"). Absolute time is the **supreme reference**: every event, in every space, has its place on it. That is what puts something that happened on the astral plane and something that happened in the material world on the same timeline.
+
+The author chooses the absolute units freely. For convenience, the defaults may copy the astronomy of the main planet, but there is no link: changing a space's astronomy never changes absolute time.
+
+### Local time
+Each space has:
+- its own **astronomy**: physical facts that are the same for every culture in that space: length of the day, length of the year (one orbit), moons and their periods, the start of the day (midnight, sunset), seasons;
+- its own **time flow** relative to absolute time ("on the astral plane, 1 local day equals 10 absolute days").
+
+The time flow can change over history, piecewise ("from absolute year 12000 on, time in the fae realm runs twice as fast"). A space with no declared time flow runs at the same rate as absolute time.
+
+### Calendars
+**Calendars** are cultural conventions defined on top of a space's astronomy, which can be imprecise, be reformed, or drift relative to the seasons. Each calendar belongs to a space and counts that space's local time. A date written in a calendar of the astral plane is converted to the plane's local time and then to absolute time.
 
 **Invariants**
-- Astronomy is defined per space. One space is the world's **reference space**.
-- Seasons are tied to astronomy, not to calendars.
+- Absolute time is defined at world level and does not depend on any space.
+- Local time never runs backwards relative to absolute time: the mapping between them is monotonic, so every local date corresponds to exactly one absolute moment.
+- Seasons are tied to a space's astronomy, not to calendars.
+
+### Consequences
+- A character who spends one local year on the astral plane returns to the material world ten absolute years later.
+- Durations and ages can be computed both in absolute time and in the time lived by the character (section 7).
+
+### Out of scope
+Real time travel (going back in absolute time) would require an entity to exist twice at the same moment and breaks the monotonic invariant. If ever needed, it will be a feature of its own, with a dedicated ADR.
 
 ## 3. The absolute calendar
 
 Every world has a built-in **absolute calendar**:
-- it counts only **years** (astronomical years since the world epoch) and **day of the year**;
-- it derives from the astronomy of the reference space and cannot be edited;
-- every date, written in any calendar, also shows its absolute equivalent ("20th of the 3rd month of 820, Caill calendar → day 64 of year 12503");
+- it counts only **years** and **day of the year**, in the absolute units defined by the world;
+- it is the calendar of absolute time and is not tied to any space;
+- every date, written in any calendar of any space, also shows its absolute equivalent ("20th of the 3rd month of 820, Caill calendar → day 64 of year 12503");
 - the author can write dates directly in it, for example before deciding which cultural calendar to use.
 
 ## 4. Calendars
@@ -88,6 +107,7 @@ Ordering constraints without dates ("the battle was before the treaty") are rela
 ## 7. Durations and ages
 
 - Durations and ages are **computed, never stored**.
+- They can be computed in absolute time or in the local time actually lived by an entity, which differs when it spent time in spaces with a different time flow.
 - Uncertainty propagates: if a birth is "around 270" and a battle is "312", the age shows as "41–43 years".
 - Display uses the units of the calendar in focus.
 
@@ -106,8 +126,9 @@ Whether narratives can contradict each other or the world's canon is part of top
 
 To be revised at the end of the core topics:
 - ADR-0008: dates stored as written (calendar, fields, precision, explicit uncertainty), with a computed interval on the internal scale; cached in the index, never the source of truth.
-- Astronomy definition per space (day, year, moons, start of day) and a reference space.
-- Built-in absolute calendar.
+- Absolute time units defined at world level (absolute day and year).
+- Astronomy (day, year, moons, start of day, seasons) and piecewise monotonic time flow per space.
+- Built-in absolute calendar; cultural calendars belong to a space.
 - Calendar definition format covering weeks, irregular months, intercalary days, leap cycles, lunisolar cycles, year numbering and eras anchored to events.
 - `period` and `narrative` base types; active narrative in the application; default present in the world.
 - Anchored dates, age statements and their validation.

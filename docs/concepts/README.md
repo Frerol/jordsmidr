@@ -45,10 +45,12 @@ Terms defined so far. Each one points to the document that defines it.
 | Effective layer | A layer plus the patches valid on a given date | 02 |
 | Date | A point in time as written by the author (calendar, fields, precision), with a computed uncertainty interval | 03 |
 | Time interval | A start and an end date, either of which can be open | 03 |
-| Astronomy | Physical time facts of a space: day, year, moons, start of the day | 03 |
-| Reference space | The space whose astronomy defines the absolute calendar | 03 |
-| Absolute calendar | Built-in calendar counting astronomical years and day of the year since the world epoch | 03 |
-| Calendar | A cultural convention for naming dates, defined on top of astronomy | 03 |
+| Absolute time | World-level time scale and units; the supreme reference on which every event is placed | 03 |
+| Local time | The time of a space, related to absolute time by its time flow | 03 |
+| Astronomy | Physical time facts of a space: day, year, moons, start of the day, seasons | 03 |
+| Time flow | The monotonic, possibly piecewise mapping between a space's local time and absolute time | 03 |
+| Absolute calendar | Built-in calendar counting absolute years and day of the year; not tied to any space | 03 |
+| Calendar | A cultural convention for naming dates, belonging to a space and defined on top of its astronomy | 03 |
 | Calendar era | A year-counting system within a calendar, possibly starting at an event | 03 |
 | Historical period | An entity naming an interval of history, possibly regional | 03 |
 | Anchored date | A date defined as an offset from another date, recomputed when the anchor changes | 03 |
