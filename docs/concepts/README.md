@@ -8,7 +8,7 @@ Each topic is discussed, decided and recorded before the corresponding code is w
 |---|---|---|
 | 1.1 World, entity and identity | [01-world-entity-identity.md](01-world-entity-identity.md) | Decided |
 | 1.2 Space: places, geometries, layers | [02-space.md](02-space.md) | Decided |
-| 1.3 Time: dates, intervals, calendars, eras, relative dates | — | Pending |
+| 1.3 Time: dates, intervals, calendars, eras, relative dates | [03-time.md](03-time.md) | Decided |
 | 1.4 Relations and events | — | Pending |
 | 1.5 Truth, sources and versions | — | Pending |
 | 1.6 Provenance and data lifecycle | — | Pending |
@@ -43,3 +43,14 @@ Terms defined so far. Each one points to the document that defines it.
 | Administrative membership | A temporal relation of belonging, independent of geography | 02 |
 | Patch | A layer covering part of another layer, storing a difference, with a validity interval | 02 |
 | Effective layer | A layer plus the patches valid on a given date | 02 |
+| Date | A point in time as written by the author (calendar, fields, precision), with a computed uncertainty interval | 03 |
+| Time interval | A start and an end date, either of which can be open | 03 |
+| Astronomy | Physical time facts of a space: day, year, moons, start of the day | 03 |
+| Reference space | The space whose astronomy defines the absolute calendar | 03 |
+| Absolute calendar | Built-in calendar counting astronomical years and day of the year since the world epoch | 03 |
+| Calendar | A cultural convention for naming dates, defined on top of astronomy | 03 |
+| Calendar era | A year-counting system within a calendar, possibly starting at an event | 03 |
+| Historical period | An entity naming an interval of history, possibly regional | 03 |
+| Anchored date | A date defined as an offset from another date, recomputed when the anchor changes | 03 |
+| Narrative | An entity representing a campaign, book or story, with its own present | 03 |
+| Present | The current moment of a narrative, or the world's default, used by views | 03 |
