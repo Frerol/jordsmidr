@@ -1,30 +1,31 @@
-# ADR-0002: Rust no núcleo, Tauri no desktop, Python como laboratório
+# ADR-0002: Rust core, Tauri desktop, Python as a lab
 
-- **Status:** Aceito
-- **Data:** 2026-12-04
+- **Status:** Accepted
+- **Date:** 2026-12-04
 
-## Contexto
+## Context
 
-O produto é um aplicativo desktop para outros usuários, com processamento numérico pesado (ruído, erosão, tectônica) e uma interface rica (mapa editável, linha do tempo, grafo de relações). O desenho original previa Python com numpy e numba.
+The product is a desktop application for other users, with heavy numerical processing (noise, erosion, tectonics) and a rich interface (editable map, timeline, relation graph). The original design assumed Python with numpy and numba.
 
-## Decisão
+## Decision
 
-- **Rust** para o núcleo, as ferramentas e a CLI, num workspace Cargo.
-- **Tauri** para o aplicativo desktop: interface em tecnologias web, chamando os crates Rust diretamente.
-- **Python** apenas como laboratório (`lab/`) para prototipar e ajustar algoritmos, fora do produto distribuído.
+- **Rust** for the core, the tools and the CLI, in a Cargo workspace.
+- **Tauri** for the desktop application: an interface built on web technologies, drawn locally by the operating system's webview, calling the Rust crates directly.
+- **Python** only as a lab (`lab/`) for prototyping and tuning algorithms, outside the shipped product.
 
-## Consequências
+## Consequences
 
-- Distribuição em binário único, sem empacotar um runtime Python com numpy e numba.
-- A interface chama o núcleo sem processo auxiliar nem protocolo de comunicação.
-- Tipos fortes nos contratos de dados (`serde`), verificados pelo compilador.
-- Desempenho nativo; paralelismo com `rayon`.
-- Iteração de algoritmos mais lenta em Rust, compensada pelo laboratório Python.
-- Ecossistema científico menor que o do Python: algumas rotinas serão escritas à mão.
-- O mantenedor precisa aprender Rust.
+- Distribution as a single binary, without bundling a Python runtime with numpy and numba.
+- The interface calls the core with no helper process or communication protocol.
+- Strong types in the data contracts (`serde`), checked by the compiler.
+- Native performance; parallelism with `rayon`.
+- Slower algorithm iteration in Rust, offset by the Python lab.
+- A smaller scientific ecosystem than Python's: some routines will be written by hand.
+- The maintainer needs to learn Rust.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **Tauri + Python como processo auxiliar**: três linguagens e o problema de empacotar Python permanece. Descartada.
-- **Electron + Python**: mesmos problemas, com instalador mais pesado.
-- **Python + PySide6 (Qt)**: uma linguagem só, mas interface de mapa e linha do tempo mais trabalhosa e empacotamento ainda problemático.
+- **Tauri + Python as a helper process**: three languages, and the problem of bundling Python remains. Rejected.
+- **Electron + Python**: the same problems, with a heavier installer.
+- **Python + PySide6 (Qt)**: a single language, but map and timeline interfaces are harder to build and packaging is still problematic.
+- **Pure Rust interface (egui, Iced, Slint)**: a single language, but the interactive map, timeline and text editor would have to be built almost from scratch.

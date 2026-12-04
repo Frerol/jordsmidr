@@ -1,23 +1,23 @@
-# ADR-0012: Camadas desatualizadas geram só aviso
+# ADR-0012: Stale layers only produce warnings
 
-- **Status:** Aceito
-- **Data:** 2026-12-04
+- **Status:** Accepted
+- **Date:** 2026-12-04
 
-## Contexto
+## Context
 
-Cada camada gerada guarda na proveniência o hash das camadas de entrada. Quando uma entrada muda, a camada gerada pode estar desatualizada. Era preciso decidir se o sistema refaz camadas automaticamente, bloqueia o uso ou só avisa.
+Each generated layer stores the hashes of its input layers in its provenance. When an input changes, the generated layer may be stale. We had to decide whether the system regenerates layers automatically, blocks their use or only warns.
 
-## Decisão
+## Decision
 
-Camadas desatualizadas geram **só um aviso** (em `jordsmidr status` e na interface). Nada é bloqueado nem refeito automaticamente. As ferramentas sempre rodam com as entradas atuais e funcionam normalmente mesmo com discrepâncias.
+Stale layers produce **only a warning** (in `jordsmidr status` and in the interface). Nothing is blocked or regenerated automatically. Tools always run on the current inputs and work normally even with inconsistencies.
 
-## Consequências
+## Consequences
 
-- O usuário mantém controle sobre quando refazer operações pesadas.
-- Não é preciso manter um grafo de dependências entre ferramentas nem reexecução automática.
-- É possível trabalhar com combinações inconsistentes de camadas; a interface deve deixar isso visível.
+- The user stays in control of when to redo heavy operations.
+- There is no need to maintain a dependency graph between tools or automatic re-execution.
+- It is possible to work with inconsistent combinations of layers; the interface must make that visible.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **Sistema de build** com reexecução automática das dependências: mais pesado e tira o controle do usuário.
-- **Bloquear** ferramentas com entradas desatualizadas: atrapalha a experimentação.
+- **Build system** with automatic re-execution of dependencies: heavier, and takes control away from the user.
+- **Blocking** tools with stale inputs: gets in the way of experimentation.

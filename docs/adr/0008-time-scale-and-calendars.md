@@ -1,27 +1,27 @@
-# ADR-0008: Escala de tempo única com vários calendários
+# ADR-0008: Single time scale with several calendars
 
-- **Status:** Aceito
-- **Data:** 2026-12-04
+- **Status:** Accepted
+- **Date:** 2026-12-04
 
-## Contexto
+## Context
 
-Culturas diferentes de um mesmo mundo podem contar o tempo de formas diferentes. Fronteiras, nomes e relações mudam ao longo da história. Datas históricas costumam ser imprecisas.
+Different cultures in the same world may count time in different ways. Borders, names and relations change over history. Historical dates are often imprecise.
 
-## Decisão
+## Decision
 
-- Todas as datas são guardadas numa **escala interna única**: segundos inteiros (`i64`) desde a época do mundo, podendo ser negativos.
-- A **duração do dia** é configurável no manifesto (`seconds_per_day`, padrão 86400).
-- Cada data guarda também sua **precisão** (`hour`, `day_part`, `day`, `month`, `year`, `decade`, `century`, `era`, `unknown`). `day_part` são blocos de 1/4 de dia (madrugada, manhã, tarde, noite).
-- **Calendários** são conversões de e para a escala interna, definidos em `calendars/<nome>.toml`. Um mundo pode ter vários.
-- Intervalos de validade (`valid_from`, `valid_to`) podem ter extremos abertos.
+- All dates are stored on a **single internal scale**: integer seconds (`i64`) since the world epoch, possibly negative.
+- The **length of a day** is configurable in the manifest (`seconds_per_day`, default 86400).
+- Each date also stores its **precision** (`hour`, `day_part`, `day`, `month`, `year`, `decade`, `century`, `era`, `unknown`). `day_part` means quarter-day blocks (night, morning, afternoon, evening).
+- **Calendars** are conversions to and from the internal scale, defined in `calendars/<name>.toml`. A world can have several.
+- Validity intervals (`valid_from`, `valid_to`) can have open ends.
 
-## Consequências
+## Consequences
 
-- Comparar e ordenar datas é trivial, independentemente do calendário.
-- Qualquer data pode ser exibida em qualquer calendário.
-- É possível ordenar acontecimentos dentro de um mesmo dia ("o cerco começou de manhã, a cidade caiu à noite").
-- Um `i64` em segundos cobre centenas de bilhões de anos, sem limite prático.
+- Comparing and sorting dates is trivial, regardless of calendar.
+- Any date can be shown in any calendar.
+- Events within the same day can be ordered ("the siege began in the morning, the city fell in the evening").
+- An `i64` in seconds covers hundreds of billions of years, with no practical limit.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **Datas guardadas no calendário de origem**: comparar datas entre calendários exigiria conversões o tempo todo.
+- **Dates stored in their calendar of origin**: comparing dates across calendars would require conversions all the time.

@@ -1,28 +1,28 @@
-# ADR-0011: Geografia política por unidades territoriais
+# ADR-0011: Political geography through territorial units
 
-- **Status:** Aceito
-- **Data:** 2026-12-04
+- **Status:** Accepted
+- **Date:** 2026-12-04
 
-## Contexto
+## Context
 
-Numa geografia política minimamente realista, fronteiras mudam o tempo todo e cidades crescem ou desaparecem. Desenhar a fronteira de cada entidade política em cada momento é inviável de gerenciar.
+In a minimally realistic political geography, borders change all the time and cities grow or vanish. Drawing every polity's border at every moment is unmanageable.
 
-## Decisão
+## Decision
 
-- O autor divide o mapa uma vez em **unidades territoriais** pequenas e estáveis (províncias, condados, vales).
-- Cada unidade tem um **histórico de controle**: quem controla, de quando até quando.
-- **Fronteiras são derivadas**: numa data, a fronteira de uma entidade política é a união das unidades que ela controla.
-- **Eventos** podem registrar transferências de unidades, ligando a história política à crônica.
-- **Exceções** (zonas disputadas, territórios nômades, fronteiras vagas) podem ter geometria desenhada à mão com intervalo de validade.
-- **Assentamentos** têm fundação, abandono, porte por período e, opcionalmente, versões da mancha urbana em momentos-chave, sem interpolação.
-- O autor registra só o que lhe interessa; períodos sem informação ficam em branco.
+- The author divides the map once into small, stable **territorial units** (provinces, counties, valleys).
+- Each unit has a **control history**: who controls it, from when to when.
+- **Borders are derived**: on a given date, a polity's border is the union of the units it controls.
+- **Events** can record unit transfers, linking political history to the chronicle.
+- **Exceptions** (disputed zones, nomadic territories, vague frontiers) can have hand-drawn geometry with a validity interval.
+- **Settlements** have a founding, an abandonment, a size class per period and, optionally, urban footprint versions at key moments, with no interpolation.
+- The author records only what matters to them; periods without information stay blank.
 
-## Consequências
+## Consequences
 
-- Mudanças políticas viram edições pequenas ("em 312, o Vale de Orm passa ao Reino B"), não redesenhos.
-- A precisão das fronteiras depende da granularidade das unidades. Unidades podem ser subdivididas depois, o que exige versionar a própria divisão.
-- O cálculo de fronteiras (união de polígonos por data) precisa ser rápido para o controle deslizante de tempo; o índice pode guardar fronteiras pré-calculadas.
+- Political changes become small edits ("in 312, the Vale of Orm passes to Kingdom B"), not redrawings.
+- Border precision depends on unit granularity. Units can be subdivided later, which requires versioning the division itself.
+- Computing borders (union of polygons per date) has to be fast for the time slider; the index can store precomputed borders.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **Geometria por entidade política com versões no tempo**: flexível, mas exige redesenhar fronteiras a cada mudança e gera inconsistências entre vizinhos (sobreposições e buracos).
+- **Geometry per polity with versions over time**: flexible, but requires redrawing borders at every change and produces inconsistencies between neighbors (overlaps and gaps).

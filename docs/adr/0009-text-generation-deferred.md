@@ -1,17 +1,17 @@
-# ADR-0009: Geração de nomes e textos adiada
+# ADR-0009: Name and text generation deferred
 
-- **Status:** Aceito
-- **Data:** 2026-12-04
+- **Status:** Accepted
+- **Date:** 2026-12-04
 
-## Contexto
+## Context
 
-Ferramentas de worldbuilding costumam oferecer geradores de nomes, histórias e mitologias. O foco inicial do Jordsmidr é dar ao usuário controle sobre o próprio mundo: a lore é escrita por ele, e a suíte organiza, relaciona e localiza esse conteúdo.
+Worldbuilding tools often offer generators for names, stories and mythologies. Jordsmidr's initial focus is giving the user control over their own world: the lore is written by them, and the suite organizes, relates and locates that content.
 
-## Decisão
+## Decision
 
-A geração de nomes e textos **não está excluída**, mas fica fora do escopo inicial. Quando vier, será uma ferramenta como as outras: lê dados do projeto (por exemplo, culturas e fonologias definidas pelo usuário) e grava sugestões, sem alterar o que o usuário escreveu.
+Name and text generation is **not ruled out**, but it is outside the initial scope. When it comes, it will be a tool like the others: it reads project data (for example, cultures and phonologies defined by the user) and writes suggestions, without changing what the user wrote.
 
-## Consequências
+## Consequences
 
-- O núcleo não precisa prever geração de texto agora.
-- O modelo de entidades deve permitir, no futuro, guardar definições usadas por geradores (como a fonologia de uma cultura) como campos comuns.
+- The core does not need to plan for text generation now.
+- The entity model should allow storing definitions used by generators (such as a culture's phonology) as ordinary fields in the future.

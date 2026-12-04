@@ -1,57 +1,57 @@
-# Ferramenta: orografia
+# Tool: orography
 
-Crate: `jordsmidr-orography`. Primeira ferramenta a ser implementada.
+Crate: `jordsmidr-orography`. The first tool to be implemented.
 
-## Objetivo
+## Goal
 
-Transformar um heightmap rudimentar desenhado à mão num relevo com montanhas minimamente realistas (cristas, cumes, encostas plausíveis), pronto para ser enviado a uma ferramenta externa de hidrologia. Realismo extremo não é meta.
+Turn a rough hand-drawn heightmap into terrain with minimally realistic mountains (ridges, peaks, plausible slopes), ready to be sent to an external hydrology tool. Extreme realism is not a goal.
 
-## Entradas e saídas
+## Inputs and outputs
 
-| Camada | Direção | Tipo | Obrigatória |
+| Layer | Direction | Kind | Required |
 |---|---|---|---|
-| `sketch` | entrada | `height` (m) | sim |
-| `mountain_mask` | entrada | `mask` (0–1) | não; se ausente, é derivada da altitude |
-| `orography` | saída | `height` (m) | — |
-| `mountain_mask_derived` | saída | `mask` (0–1) | só quando a máscara foi derivada |
+| `sketch` | input | `height` (m) | yes |
+| `mountain_mask` | input | `mask` (0–1) | no; derived from elevation if absent |
+| `orography` | output | `height` (m) | — |
+| `mountain_mask_derived` | output | `mask` (0–1) | only when the mask was derived |
 
-O `sketch` geralmente vem de um PNG em tons de cinza importado com `jordsmidr layer import`, que converte para metros a partir de uma faixa informada (por exemplo, preto = −4000 m, branco = 3000 m).
+The `sketch` usually comes from a grayscale PNG imported with `jordsmidr layer import`, which converts it to meters from a given range (for example, black = −4000 m, white = 3000 m).
 
-No futuro, a máscara de montanhas poderá vir da ferramenta de tectônica, junto com a orientação das cristas e a idade de cada orogenia. A orografia não depende da tectônica: ela só lê a camada, venha de onde vier.
+In the future, the mountain mask may come from the tectonics tool, together with ridge orientation and the age of each orogeny. Orography does not depend on tectonics: it only reads the layer, wherever it comes from.
 
-## Algoritmo
+## Algorithm
 
-1. **Reamostrar** o `sketch` para a resolução da grade (interpolação bicúbica).
-2. **Obter a máscara de montanhas**: usar `mountain_mask` ou derivá-la por limiar de altitude, com transição suave (smoothstep) para evitar bordas duras.
-3. **Gerar ruído ridged multifractal**: várias oitavas de `1 - |noise|`, com ganho que reduz as oitavas altas nas regiões baixas. É isso que forma as cristas e os cumes.
-4. **Combinar**: `h = base + mascara * amplitude * ridged`.
-5. **Erosão térmica**: N iterações em que o material escorre para os vizinhos quando a inclinação passa do ângulo de repouso. Suaviza encostas impossíveis.
-6. **Erosão hidráulica leve (opcional)**: poucas gotas, só para marcar ravinas. Não é a hidrologia do mundo.
-7. **Gravar** a camada `orography` com metadados e proveniência.
+1. **Resample** the `sketch` to the grid resolution (bicubic interpolation).
+2. **Get the mountain mask**: use `mountain_mask` or derive it from an elevation threshold, with a smooth transition (smoothstep) to avoid hard edges.
+3. **Generate ridged multifractal noise**: several octaves of `1 - |noise|`, with a gain that dampens high octaves in low areas. This is what forms ridges and peaks.
+4. **Blend**: `h = base + mask * amplitude * ridged`.
+5. **Thermal erosion**: N iterations in which material slides to neighbors when the slope exceeds the angle of repose (talus). Smooths impossible slopes.
+6. **Light hydraulic erosion (optional)**: a few droplets, just to carve gullies. This is not the world's hydrology.
+7. **Write** the `orography` layer with metadata and provenance.
 
-Os passos 3, 5 e 6 são os mais pesados e devem ser paralelizados (por exemplo, com `rayon`).
+Steps 3, 5 and 6 are the heaviest and should be parallelized (for example, with `rayon`).
 
-## Parâmetros (`[tools.orography]` em `world.toml`)
+## Parameters (`[tools.orography]` in `world.toml`)
 
 ```toml
 [tools.orography]
-mountain_threshold_m = 800.0   # altitude a partir da qual vira montanha (sem máscara)
-mask_transition_m = 300.0      # largura da transição suave da máscara
+mountain_threshold_m = 800.0   # elevation above which terrain becomes mountain (without a mask)
+mask_transition_m = 300.0      # width of the mask's smooth transition
 ridge_octaves = 8
-ridge_amplitude_m = 2500.0     # altura máxima acrescentada pelas cristas
-ridge_wavelength_m = 40000.0   # comprimento de onda da oitava mais grossa
+ridge_amplitude_m = 2500.0     # maximum height added by ridges
+ridge_wavelength_m = 40000.0   # wavelength of the coarsest octave
 thermal_iterations = 50
-talus_angle_deg = 35.0         # ângulo de repouso
-hydraulic_droplets = 0         # 0 desliga a erosão hidráulica leve
+talus_angle_deg = 35.0         # angle of repose
+hydraulic_droplets = 0         # 0 disables light hydraulic erosion
 ```
 
-A seed vem do `seed` do manifesto, combinada com o nome da ferramenta, para que ferramentas diferentes não compartilhem a mesma sequência aleatória.
+The seed comes from the manifest's `seed`, combined with the tool name, so different tools don't share the same random sequence.
 
-Os valores padrão serão ajustados no laboratório (`lab/`) antes da implementação em Rust.
+The defaults will be tuned in the lab (`lab/`) before the Rust implementation.
 
-## Testes mínimos
+## Minimum tests
 
-- A saída tem a forma da grade e não contém NaN.
-- Fora da máscara, o relevo difere do `sketch` só pela erosão.
-- A mesma entrada com a mesma seed gera exatamente a mesma saída; seeds diferentes geram saídas diferentes.
-- A erosão térmica não deixa inclinações acima do ângulo de repouso (com tolerância).
+- The output has the grid's shape and contains no NaN.
+- Outside the mask, the terrain differs from the `sketch` only by erosion.
+- The same input with the same seed produces exactly the same output; different seeds produce different outputs.
+- Thermal erosion leaves no slopes above the angle of repose (within a tolerance).

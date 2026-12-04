@@ -1,97 +1,97 @@
-# Arquitetura
+# Architecture
 
-Este documento descreve o núcleo, os contratos de dados e a organização do código. As decisões que levaram a ele estão em [`adr/`](adr/).
+This document describes the core, the data contracts and the code organization. The concepts it implements are defined in [`concepts/`](concepts/), and the decisions behind it are in [`adr/`](adr/).
 
-## Princípios
+## Principles
 
-- **O mundo é uma pasta.** Todo o estado de um mundo fica em arquivos abertos dentro de uma pasta de projeto. O programa nunca é a única forma de ler os dados.
-- **Ferramentas desacopladas.** Cada ferramenta depende só do núcleo e se comunica com as outras exclusivamente por camadas e entidades gravadas no projeto.
-- **Contratos versionados.** Manifesto, metadados de camadas e entidades levam `schema_version`. Mudanças de formato vêm com migração explícita.
-- **Espaço e tempo como pilares.** Tudo que existe no mundo pode ter localização e intervalo de validade.
-- **Determinismo.** Mesma entrada, mesmos parâmetros e mesma `seed` geram a mesma saída, bit a bit.
-- **Parâmetros em arquivo.** Configurações ficam no `world.toml`, não no código.
-- **Diffs limpos.** Arquivos de texto são gravados de forma determinística (chaves ordenadas, formatação fixa), para que git e ferramentas de sincronização mostrem só o que mudou.
+- **A world is a folder.** All the state of a world lives in open files inside a project folder. The program is never the only way to read the data.
+- **Decoupled tools.** Each tool depends only on the core and talks to the others exclusively through layers and entities stored in the project.
+- **Versioned contracts.** The manifest, layer metadata and entities carry a `schema_version`. Format changes come with an explicit migration.
+- **Space and time as pillars.** Anything that exists in the world can have a location and a validity interval.
+- **Determinism.** The same input, parameters and `seed` produce the same output, bit for bit.
+- **Parameters in files.** Settings live in `world.toml`, not in code.
+- **Clean diffs.** Text files are written deterministically (sorted keys, fixed formatting), so git and sync tools show only what changed.
 
-## Organização do código
+## Code organization
 
 ```
 jordsmidr/
 ├── Cargo.toml                  # workspace
 ├── crates/
-│   ├── jordsmidr-core/         # projeto, espaço, tempo, entidades, proveniência
-│   ├── jordsmidr-orography/    # relevo
-│   ├── jordsmidr-hydrobridge/  # exportação/importação para hidrologia externa
-│   ├── jordsmidr-tectonics/    # (futuro) placas e orogenias
-│   ├── jordsmidr-climate/      # (futuro) clima e biomas
-│   └── jordsmidr-cli/          # binário `jordsmidr`
-├── app/                        # aplicativo Tauri
-│   ├── src-tauri/              # lado Rust: comandos que chamam os crates
-│   └── ui/                     # interface web
-├── lab/                        # laboratório Python (fora do produto)
-├── examples/                   # mundos e heightmaps de exemplo
+│   ├── jordsmidr-core/         # project, space, time, entities, provenance
+│   ├── jordsmidr-orography/    # terrain relief
+│   ├── jordsmidr-hydrobridge/  # export/import for external hydrology tools
+│   ├── jordsmidr-tectonics/    # (future) plates and orogenies
+│   ├── jordsmidr-climate/      # (future) climate and biomes
+│   └── jordsmidr-cli/          # `jordsmidr` binary
+├── app/                        # Tauri application
+│   ├── src-tauri/              # Rust side: commands that call the crates
+│   └── ui/                     # interface (HTML/CSS/JS)
+├── lab/                        # Python lab (outside the product)
+├── examples/                   # sample worlds and heightmaps
 └── docs/
 ```
 
-### Regras de dependência
+### Dependency rules
 
 ```
             jordsmidr-core
            ▲      ▲       ▲
            │      │       │
-   orography  hydrobridge  tectonics  …   (ferramentas)
+   orography  hydrobridge  tectonics  …   (tools)
            ▲      ▲       ▲
            └──────┼───────┘
-              cli / app                    (composição)
+              cli / app                    (composition)
 ```
 
-- Ferramentas dependem de `jordsmidr-core` e de crates externos. **Nunca** umas das outras.
-- `jordsmidr-cli` e `app/src-tauri` são as únicas camadas que conhecem várias ferramentas e as compõem.
-- `lab/` não é dependência de nada. Ele lê e escreve os mesmos formatos de arquivo, mas o produto não depende dele.
+- Tools depend on `jordsmidr-core` and on external crates. **Never** on each other.
+- `jordsmidr-cli` and `app/src-tauri` are the only layers that know about several tools and compose them.
+- `lab/` is nobody's dependency. It reads and writes the same file formats, but the product does not depend on it.
 
-### Estrutura interna de uma ferramenta
+### Internal structure of a tool
 
-Cada crate de ferramenta separa:
-1. **Algoritmo puro**: funções sobre arrays e estruturas em memória, sem E/S. É onde ficam os testes de formato, faixa e determinismo.
-2. **Adaptador de projeto**: lê as camadas de entrada, chama o algoritmo, grava as camadas de saída com metadados e proveniência.
-3. **Parâmetros**: uma struct `serde` que corresponde à seção da ferramenta no `world.toml`, com valores padrão documentados.
+Each tool crate separates:
+1. **Pure algorithm**: functions over in-memory arrays and structures, with no I/O. This is where the shape, range and determinism tests live.
+2. **Project adapter**: reads the input layers, calls the algorithm, writes the output layers with metadata and provenance.
+3. **Parameters**: a `serde` struct matching the tool's section in `world.toml`, with documented defaults.
 
-Assim, cada algoritmo pode ser usado tanto dentro de um projeto quanto de forma avulsa (arquivo de entrada → arquivo de saída).
+That way each algorithm can be used both inside a project and standalone (input file → output file).
 
-## Projeto de mundo
+## World project
 
 ```
-meu-mundo/
-├── world.toml                  # manifesto
+my-world/
+├── world.toml                  # manifest
 ├── calendars/
-│   └── <calendario>.toml
+│   └── <calendar>.toml
 ├── layers/
-│   ├── <camada>.tif            # raster float32
-│   ├── <camada>.geojson        # vetor
-│   └── <camada>.layer.json     # metadados de cada camada
+│   ├── <layer>.tif             # float32 raster
+│   ├── <layer>.geojson         # vector
+│   └── <layer>.layer.json      # metadata for each layer
 ├── entities/
-│   └── <tipo>/<slug>.md        # uma entidade por arquivo
-├── exports/                    # pacotes gerados para ferramentas externas (fora do git)
-└── .jordsmidr/                 # cache e índice reconstruíveis (fora do git)
+│   └── <type>/<slug>.md        # one entity per file
+├── exports/                    # packages generated for external tools (not in git)
+└── .jordsmidr/                 # rebuildable cache and index (not in git)
     └── index.sqlite
 ```
 
-### Manifesto (`world.toml`)
+### Manifest (`world.toml`)
 
 ```toml
 schema_version = 1
-name = "Meu Mundo"
+name = "My World"
 seed = 42
 
 [grid]
-kind = "flat"            # "flat" ou "equirectangular"
-width = 4096             # células
+kind = "flat"            # "flat" or "equirectangular"
+width = 4096             # cells
 height = 4096
-cell_size_m = 250.0      # só para "flat"
-# planet_radius_m = 6.371e6   # só para "equirectangular"
+cell_size_m = 250.0      # "flat" only
+# planet_radius_m = 6.371e6   # "equirectangular" only
 
-[[detail_areas]]         # opcional, zero ou mais
+[[detail_areas]]         # optional, zero or more
 id = "kell-city"
-origin_m = [512000.0, 230000.0]   # canto inferior esquerdo, em coordenadas de mundo
+origin_m = [512000.0, 230000.0]   # bottom-left corner, in world coordinates
 width = 4000
 height = 3000
 cell_size_m = 2.0
@@ -100,58 +100,58 @@ cell_size_m = 2.0
 sea_level_m = 0.0
 
 [time]
-seconds_per_day = 86400  # duração do dia no mundo
+seconds_per_day = 86400  # length of a day in the world
 default_calendar = "reckoning-of-kings"
 
 [tools.orography]
-# parâmetros da ferramenta (ver docs/modules/orography.md)
+# tool parameters (see docs/modules/orography.md)
 ```
 
-## Pilar 1: espaço
+## Pillar 1: space
 
-### Grade
+### Grid
 
-O núcleo define uma **grade abstrata** que converte entre coordenadas de mundo e células e sabe calcular distâncias e áreas. Há duas implementações:
+The core defines an **abstract grid** that converts between world coordinates and cells and knows how to compute distances and areas. There are two implementations:
 
-| Tipo | Coordenadas de mundo | Uso |
+| Kind | World coordinates | Use |
 |---|---|---|
-| `flat` | metros (x para leste, y para norte, origem no canto inferior esquerdo, como no QGIS) | mundos regionais; implementada primeiro |
-| `equirectangular` | longitude/latitude em graus | planetas inteiros; implementada junto com a tectônica |
+| `flat` | meters (x east, y north, origin at the bottom-left corner, as in QGIS) | regional worlds; implemented first |
+| `equirectangular` | longitude/latitude in degrees | whole planets; implemented together with tectonics |
 
-A ordem das linhas num raster começa no topo (norte). Essa inversão em relação ao eixo y fica escondida dentro da grade: ferramentas e entidades só lidam com coordenadas de mundo.
+Raster rows start at the top (north). That inversion relative to the y axis is hidden inside the grid: tools and entities only deal with world coordinates.
 
-### Resolução: grade base e áreas de detalhe
+### Resolution: base grid and detail areas
 
-O mundo pode ter precisão até o nível de prédio, mas isso vale de formas diferentes para cada tipo de dado:
+The world can be precise down to the building level, but that works differently for each kind of data:
 
-- **Vetores e entidades** usam coordenadas de mundo em `f64`, sem grade. Uma casa pode ser um ponto ou polígono com precisão de centímetros em qualquer lugar.
-- **Rasters** não podem ter essa resolução no mundo inteiro (um continente de 4.000 km a 10 m por célula teria centenas de GB por camada). Por isso, um projeto tem:
-  - uma **grade base**, que cobre o mundo inteiro numa resolução moderada;
-  - zero ou mais **áreas de detalhe**, retângulos com resolução maior (por exemplo, uma cidade a 2 m por célula), declaradas no manifesto.
+- **Vectors and entities** use `f64` world coordinates, with no grid. A house can be a point or polygon with centimeter precision anywhere.
+- **Rasters** cannot have that resolution across the whole world (a 4,000 km continent at 10 m per cell would need hundreds of GB per layer). So a project has:
+  - a **base grid**, covering the whole world at a moderate resolution;
+  - zero or more **detail areas**, higher-resolution rectangles (for example, a city at 2 m per cell), declared in the manifest.
 
-Tudo fica no **mesmo projeto** e no mesmo sistema de coordenadas. Cada camada raster declara a que grade pertence (`"grid": "base"` ou o `id` da área de detalhe). As ferramentas trabalham sobre uma grade por vez.
+Everything lives in the **same project** and the same coordinate system. Each raster layer declares which grid it belongs to (`"grid": "base"` or the detail area's `id`). Tools work on one grid at a time.
 
-### Generalização por zoom
+### Zoom generalization
 
-A visualização abstrai o mundo conforme o zoom, como em qualquer mapa:
-- cada entidade tem uma **escala mínima** (`min_scale`) a partir da qual aparece: o reino em qualquer zoom, a cidade a partir de um nível, a casa só de perto;
-- uma cidade aparece como ponto no zoom afastado e como bairros e prédios no zoom próximo;
-- os rasters usam automaticamente a grade base ou uma área de detalhe, conforme o zoom.
+The viewer abstracts the world according to zoom, as any map does:
+- each entity has a **minimum scale** (`min_scale`) from which it appears: a kingdom at any zoom, a city from a certain level, a house only up close;
+- a city appears as a point when zoomed out, and as districts and buildings when zoomed in;
+- rasters automatically use the base grid or a detail area, depending on zoom.
 
-Ferramentas externas de hidrologia trabalham no plano. Num mundo esférico, a exportação sempre gera recortes planos projetados.
+External hydrology tools work on a plane. In a spherical world, export always produces projected flat crops.
 
-### Camadas raster
+### Raster layers
 
-- Formato: **TIFF float32** de uma banda, lido e gravado pelo crate `tiff`.
-- Alturas e profundidades em **metros**, com sinal (batimetria negativa).
-- Máscaras em float32 de 0 a 1. Camadas categóricas em inteiros com tabela de classes nos metadados.
-- `nodata` declarado nos metadados quando aplicável.
+- Format: single-band **float32 TIFF**, read and written with the `tiff` crate.
+- Elevations and depths in **meters**, signed (negative bathymetry).
+- Masks in float32 from 0 to 1. Categorical layers as integers with a class table in the metadata.
+- `nodata` declared in the metadata when applicable.
 
-### Camadas vetoriais
+### Vector layers
 
-- Formato: **GeoJSON**, com coordenadas no sistema de coordenadas de mundo da grade (metros ou graus), nunca em pixels. Assim, as camadas vetoriais sobrevivem a mudanças de resolução.
+- Format: **GeoJSON**, with coordinates in the grid's world coordinate system (meters or degrees), never pixels. That way vector layers survive resolution changes.
 
-### Metadados de camada (`<camada>.layer.json`)
+### Layer metadata (`<layer>.layer.json`)
 
 ```json
 {
@@ -175,37 +175,37 @@ Ferramentas externas de hidrologia trabalham no plano. Num mundo esférico, a ex
 }
 ```
 
-`kind` pode ser `height`, `mask`, `scalar`, `categorical` ou `vector`. A origem pode ser uma ferramenta, uma pintura manual (`"tool": "manual"`) ou uma importação (`"tool": "import"`, com a ferramenta externa indicada).
+`kind` can be `height`, `mask`, `scalar`, `categorical` or `vector`. The origin can be a tool, manual painting (`"tool": "manual"`) or an import (`"tool": "import"`, naming the external tool).
 
-A proveniência permite detectar camadas **desatualizadas**: se o hash de uma entrada não bate mais com a camada atual, a saída provavelmente precisa ser refeita. Isso é **só um aviso** (no `status` e na interface): nada é bloqueado nem refeito automaticamente, e as ferramentas sempre rodam com as entradas atuais, funcionando normalmente mesmo com camadas desatualizadas.
+Provenance makes it possible to detect **stale** layers: if an input's hash no longer matches the current layer, the output probably needs to be regenerated. This is **only a warning** (in `status` and in the interface): nothing is blocked or regenerated automatically, and tools always run on the current inputs, working normally even with stale layers.
 
-## Pilar 2: tempo
+## Pillar 2: time
 
-### Escala interna
+### Internal scale
 
-Todas as datas são guardadas numa escala única: **segundos inteiros (`i64`) desde a época do mundo**, que podem ser negativos. A época é um ponto arbitrário escolhido pelo usuário. Um `i64` em segundos cobre centenas de bilhões de anos.
+All dates are stored on a single scale: **integer seconds (`i64`) since the world epoch**, which can be negative. The epoch is an arbitrary point chosen by the user. An `i64` in seconds covers hundreds of billions of years.
 
-A duração do dia é configurável (`seconds_per_day` no manifesto), já que um mundo de fantasia pode ter um dia diferente de 24 horas.
+The length of a day is configurable (`seconds_per_day` in the manifest), since a fantasy world may have a day other than 24 hours.
 
-Datas históricas costumam ser imprecisas, então uma data guarda também a precisão:
+Historical dates are often imprecise, so a date also stores its precision:
 
 ```toml
-date = { t = 9467280000, precision = "year" }     # "por volta do ano 300"
+date = { t = 9467280000, precision = "year" }     # "around the year 300"
 ```
 
-Precisões: `hour`, `day_part` (blocos de 1/4 de dia: madrugada, manhã, tarde, noite), `day`, `month`, `year`, `decade`, `century`, `era`, `unknown`.
+Precisions: `hour`, `day_part` (quarter-day blocks: night, morning, afternoon, evening), `day`, `month`, `year`, `decade`, `century`, `era`, `unknown`.
 
-Intervalos de validade (`valid_from`, `valid_to`) usam o mesmo formato, e qualquer extremo pode ficar em aberto.
+Validity intervals (`valid_from`, `valid_to`) use the same format, and either end can be open.
 
-### Calendários
+### Calendars
 
-Um mundo pode ter **vários calendários simultâneos**. Cada um é uma conversão de e para a escala interna, definida em `calendars/<nome>.toml`: dias por semana, meses e suas durações, regra de anos bissextos, eras e o dia da escala interna que corresponde ao início do calendário. A interface exibe qualquer data em qualquer calendário.
+A world can have **several simultaneous calendars**. Each one is a conversion to and from the internal scale, defined in `calendars/<name>.toml`: days per week, months and their lengths, leap year rule, eras and the point on the internal scale that corresponds to the start of the calendar. The interface shows any date in any calendar.
 
-## Pilar 3: entidades
+## Pillar 3: entities
 
-### Arquivo de entidade
+### Entity file
 
-Cada entidade é um **arquivo Markdown com frontmatter**, um arquivo por entidade, em `entities/<tipo>/<slug>.md`:
+Each entity is a **Markdown file with frontmatter**, one file per entity, in `entities/<type>/<slug>.md`:
 
 ```markdown
 ---
@@ -216,83 +216,86 @@ name: Halvard Ironside
 visibility: public          # public | gm | private
 valid_from: { t: 8485344000, precision: year }
 valid_to:   { t: 10500192000, precision: year }
-location: { entity: 1a7e… }    # ou coordenadas de mundo
-min_scale: 4                   # nível de zoom a partir do qual aparece
+location: { entity: 1a7e… }    # or world coordinates
+min_scale: 4                   # zoom level from which it appears
 relations:
   - { type: member_of, target: 0b44…, valid_from: { t: 9521280000, precision: year } }
   - { type: born_in,   target: 1a7e… }
 ---
 
-Texto livre escrito pelo usuário.
+Free text written by the author.
 ```
 
-- **`id` é a identidade**: UUID estável. Todos os links usam o `id`, então renomear o arquivo ou a entidade não quebra nada.
-- **Relações** são guardadas na entidade de origem e podem ter intervalo de validade. Relações inversas são derivadas pelo índice, não duplicadas em arquivo.
-- **`visibility`** permite exportar versões para jogadores sem o conteúdo do mestre.
-- **Tipos de entidade** e seus campos são definidos por schemas no núcleo, com campos extras livres para o usuário.
+- **`id` is the identity**: a stable UUID. All links use the `id`, so renaming the file or the entity breaks nothing.
+- **Relations** are stored on the source entity and can have a validity interval. Inverse relations are derived by the index, not duplicated in files.
+- **`visibility`** allows exporting versions for players without the game master's content.
+- **Entity types** and their fields are defined by schemas in the core, with free extra fields for the user.
 
-### Geografia política
+This example predates the conceptual model in [`concepts/01-world-entity-identity.md`](concepts/01-world-entity-identity.md) (name lists, temporal properties, aliases, spaces) and will be revised once the core concepts are complete.
 
-Fronteiras não são desenhadas por reino e por data. Elas são **derivadas** (ADR-0011):
+### Political geography
 
-1. **Unidades territoriais**: o autor divide o mapa uma vez em unidades pequenas e estáveis (províncias, condados, vales), guardadas como polígonos.
-2. **Histórico de controle**: cada unidade tem uma lista de "quem controla, de quando até quando".
-3. **Fronteiras derivadas**: a fronteira de uma entidade política numa data é a união das unidades que ela controla naquela data.
-4. **Eventos**: um evento (um tratado, uma conquista) pode registrar transferências de unidades, de modo que a história política nasce dos eventos.
-5. **Exceções**: zonas disputadas, territórios nômades e fronteiras vagas podem ter geometria desenhada à mão com intervalo de validade.
+Borders are not drawn per kingdom and per date. They are **derived** (ADR-0011):
 
-Assentamentos são entidades com fundação e abandono, **porte** que varia por períodos e, opcionalmente, **versões da mancha urbana** desenhadas em momentos-chave. Entre duas versões vale a mais recente, sem interpolação.
+1. **Territorial units**: the author divides the map once into small, stable units (provinces, counties, valleys), stored as polygons.
+2. **Control history**: each unit has a list of "who controls it, from when to when".
+3. **Derived borders**: a polity's border on a given date is the union of the units it controls on that date.
+4. **Events**: an event (a treaty, a conquest) can record unit transfers, so political history grows out of events.
+5. **Exceptions**: disputed zones, nomadic territories and vague frontiers can have hand-drawn geometry with a validity interval.
 
-O autor registra só o que lhe interessa. Períodos sem informação ficam em branco. O detalhamento fica para o marco de geografia política.
+Settlements are entities with a founding and an abandonment, a **size class** that varies by period and, optionally, **versions of the urban footprint** drawn at key moments. Between two versions the most recent one applies, with no interpolation.
 
-### Índice
+The author records only what matters to them. Periods without information stay blank. The details are left to the political geography milestone.
 
-`.jordsmidr/index.sqlite` é um **cache reconstruível** a partir dos arquivos: busca por texto, relações inversas, consultas por região e por intervalo de tempo. Ele nunca é a fonte de verdade e fica fora do git. Se for apagado, é recriado.
+### Index
 
-## Compartilhamento
+`.jordsmidr/index.sqlite` is a **cache rebuildable** from the files: text search, inverse relations, queries by region and by time interval. It is never the source of truth and stays out of git. If deleted, it is recreated.
 
-O modelo de compartilhamento é **sincronização de pastas e git**. Colaboração em tempo real está fora do escopo. Para isso funcionar bem:
-- um arquivo por entidade, nunca arquivos gigantes;
-- IDs estáveis;
-- gravação determinística de texto;
-- cache e exportações fora do controle de versão;
-- rasters grandes em Git LFS quando o mundo estiver num repositório.
+## Sharing
 
-Formas previstas de compartilhar: pasta sincronizada, repositório git, pacote `.zip` do mundo e publicação somente leitura (site estático filtrado por visibilidade).
+The sharing model is **folder sync and git**. Real-time collaboration is out of scope. For this to work well:
+- one file per entity, never huge files;
+- stable IDs;
+- deterministic text writing;
+- cache and exports out of version control;
+- large rasters in Git LFS when the world lives in a repository.
 
-## Aplicativo (Tauri)
+Planned ways to share: synced folder, git repository, `.zip` world package and read-only publishing (static site filtered by visibility).
 
-- No Tauri, a janela é desenhada com HTML, CSS e JavaScript por um componente do próprio sistema operacional. O aplicativo roda offline, sem navegador e sem servidor. Isso permite usar bibliotecas prontas de mapa (MapLibre, Leaflet), linha do tempo e grafo.
-- O lado Rust (`app/src-tauri`) expõe comandos que chamam os crates diretamente, sem processo auxiliar.
-- A interface web mostra o mapa (camadas raster e vetoriais), a linha do tempo, o editor de entidades e o grafo de relações.
-- Operações pesadas (gerar relevo, por exemplo) rodam em segundo plano com progresso e cancelamento.
-- O framework da interface (JS puro ou um framework com build, como Svelte ou React) será decidido no marco do aplicativo e registrado num ADR.
+## Application (Tauri)
+
+- In Tauri, the window is drawn with HTML, CSS and JavaScript by a component of the operating system itself. The application runs offline, with no browser and no server. This allows using existing libraries for maps (MapLibre, Leaflet), timelines and graphs.
+- The Rust side (`app/src-tauri`) exposes commands that call the crates directly, with no helper process.
+- The interface shows the map (raster and vector layers), the timeline, the entity editor and the relation graph.
+- Heavy operations (generating terrain, for example) run in the background with progress and cancellation.
+- The interface language is `en-US` by default, with `pt-BR` as the second locale.
+- The interface framework (plain JS or a framework with a build step, such as Svelte or React) will be decided in the application milestone and recorded in an ADR.
 
 ## CLI
 
-Toda ferramenta é acessível pela linha de comando, o que permite automação e testes sem a interface:
+Every tool is reachable from the command line, which allows automation and testing without the interface:
 
 ```bash
-jordsmidr new <pasta>                      # cria um projeto
-jordsmidr layer import <arquivo> --as sketch
-jordsmidr orography run                    # gera a camada de relevo
+jordsmidr new <folder>                     # create a project
+jordsmidr layer import <file> --as sketch
+jordsmidr orography run                    # generate the terrain layer
 jordsmidr hydro export --tool gaea
-jordsmidr hydro import <arquivo> --as rivers
-jordsmidr status                           # camadas desatualizadas, validação
+jordsmidr hydro import <file> --as rivers
+jordsmidr status                           # stale layers, validation
 jordsmidr index rebuild
 ```
 
-## Laboratório Python (`lab/`)
+## Python lab (`lab/`)
 
-- Notebooks e scripts para prototipar e ajustar algoritmos (ruído, erosão, tectônica) com iteração rápida.
-- Lê e grava os mesmos formatos (TIFF float32 + `.layer.json`), então dá para comparar a saída do protótipo com a do crate Rust.
-- Um algoritmo validado no laboratório é portado para Rust com os mesmos nomes de parâmetros.
-- Pode usar numpy, numba, scipy e o que for útil. Nada do produto depende dele.
+- Notebooks and scripts for prototyping and tuning algorithms (noise, erosion, tectonics) with fast iteration.
+- Reads and writes the same formats (float32 TIFF + `.layer.json`), so prototype output can be compared with the Rust crate's.
+- An algorithm validated in the lab is ported to Rust with the same parameter names.
+- May use numpy, numba, scipy and anything useful. Nothing in the product depends on it.
 
-## Testes
+## Testing
 
-- **Unidade** (`cargo test`): toda função de geração tem teste de formato, faixa de valores e determinismo com a mesma seed.
-- **Contrato**: cada ferramenta lê e grava camadas válidas segundo o schema.
-- **Integração**: pipeline mínimo num projeto pequeno em `examples/`.
-- **Ida e volta**: ler e gravar entidades e manifestos sem alterar bytes.
-- CI no GitHub Actions: `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`.
+- **Unit** (`cargo test`): every generation function has shape, value range and determinism tests with the same seed.
+- **Contract**: each tool reads and writes layers that are valid according to the schema.
+- **Integration**: a minimal pipeline on a small project in `examples/`.
+- **Round trip**: reading and writing entities and manifests without changing bytes.
+- CI on GitHub Actions: `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`.

@@ -10,15 +10,15 @@ venv/
 .pytest_cache/
 .ipynb_checkpoints/
 
-# Resultados gerados
+# Generated output
 output/
 exports/
 *.npy
 
-# Cache e índice de projetos de mundo
+# World project cache and index
 .jordsmidr/
 
-# Editor / SO
+# Editor / OS
 .vscode/
 .idea/
 .DS_Store

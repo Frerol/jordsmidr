@@ -1,153 +1,153 @@
-# 1.1 Mundo, entidade e identidade
+# 1.1 World, entity and identity
 
-- **Status:** Decidido
-- **Data:** 2026-12-04
+- **Status:** Decided
+- **Date:** 2026-12-04
 
-## 1. Mundo e espaços
+## 1. World and spaces
 
-O **mundo** é o contêiner de tudo que é compartilhado: entidades, calendários, a linha do tempo, a seed e a época de referência. Um projeto do Jordsmidr contém exatamente um mundo.
+The **world** is the container of everything that is shared: entities, calendars, the timeline, the seed and the reference epoch. A Jordsmidr project contains exactly one world.
 
-Um **espaço** é uma superfície com geometria própria (grade base, áreas de detalhe, camadas): um planeta, uma lua, um plano de existência, um submundo. Um mundo tem **um ou mais** espaços. A maioria dos mundos terá só um.
+A **space** is a surface with its own geometry (base grid, detail areas, layers): a planet, a moon, a plane of existence, an underworld. A world has **one or more** spaces. Most worlds will have just one.
 
-**Invariantes**
-- Toda camada pertence a exatamente um espaço.
-- Toda localização de entidade indica o espaço em que está.
-- A linha do tempo é única para o mundo inteiro, independentemente do espaço.
+**Invariants**
+- Every layer belongs to exactly one space.
+- Every entity location states which space it is in.
+- The timeline is single for the whole world, regardless of space.
 
-**Implementação:** o modelo prevê vários espaços desde o início; a primeira implementação suporta um só.
+**Implementation:** the model supports several spaces from the start; the first implementation supports only one.
 
-## 2. Campos e entidades
+## 2. Fields and entities
 
-| | Campo | Entidade |
+| | Field | Entity |
 |---|---|---|
-| O que é | Valor definido em todo ponto de um espaço | Coisa identificável |
-| Exemplos | Altitude, temperatura, máscara de rios | Personagem, cidade, reino, batalha, Rio Kell, Cordilheira de Orm |
-| Representação | Camada | Registro com identidade |
-| Tem nome e história? | Não | Sim |
+| What it is | A value defined at every point of a space | An identifiable thing |
+| Examples | Elevation, temperature, river mask | Character, city, kingdom, battle, River Kell, Orm Mountains |
+| Representation | Layer | Record with an identity |
+| Has a name and history? | No | Yes |
 
-Feições geográficas são entidades. A geometria delas pode ser **derivada** de uma camada (o Rio Kell a partir da máscara de rios importada do Wilbur), mas a entidade existe independentemente da camada: se a camada for refeita, a entidade continua com seu nome, história e texto.
+Geographic features are entities. Their geometry can be **derived** from a layer (River Kell from the river mask imported from Wilbur), but the entity exists independently of the layer: if the layer is regenerated, the entity keeps its name, history and text.
 
-## 3. Entidade
+## 3. Entity
 
-Uma **entidade** é qualquer coisa do mundo que pode ter nome, ser referenciada e ter história.
+An **entity** is anything in the world that can have a name, be referenced and have a history.
 
-### Base comum
+### Common base
 
-Toda entidade tem:
-- **identificador** (`id`): único e permanente;
-- **tipo**;
-- **nomes** (seção 5);
-- **existência**: intervalo em que existe no mundo, com extremos possivelmente abertos;
-- **visibilidade**: público, mestre ou privado;
-- **etiquetas** livres;
-- **texto livre** escrito pelo autor.
+Every entity has:
+- an **identifier** (`id`): unique and permanent;
+- a **type**;
+- **names** (section 5);
+- **existence**: the interval during which it exists in the world, possibly with open ends;
+- **visibility**: public, game master or private;
+- free **tags**;
+- **free text** written by the author.
 
-### Facetas
+### Facets
 
-Cada tipo acrescenta **facetas**: conjuntos de propriedades com significado próprio, como geometria, porte de assentamento, controle territorial ou dados biográficos.
+Each type adds **facets**: sets of properties with their own meaning, such as geometry, settlement size, territorial control or biographical data.
 
-## 4. Tipos
+## 4. Types
 
-- **Tipos base** são definidos pelo núcleo e têm significado conhecido pelas ferramentas (por exemplo: lugar, feição geográfica, assentamento, entidade política, unidade territorial, organização, personagem, evento). A lista definitiva sai dos temas seguintes e do esboço dos módulos.
-- **Tipos do usuário** estendem exatamente um tipo base e podem acrescentar campos próprios. "Ducado" estende entidade política; "Ordem de cavalaria" estende organização.
+- **Base types** are defined by the core and have a meaning known to the tools (for example: place, geographic feature, settlement, polity, territorial unit, organization, character, event). The final list comes out of the following topics and the module sketches.
+- **User types** extend exactly one base type and can add their own fields. "Duchy" extends polity; "Order of knighthood" extends organization.
 
-**Invariantes**
-- As ferramentas tratam uma entidade de tipo do usuário como o seu tipo base.
-- Mudar o tipo de uma entidade é uma operação explícita que preserva o `id`. Mudanças de categoria dentro do mesmo conceito (vila → cidade) são propriedades temporais, não mudanças de tipo.
+**Invariants**
+- Tools treat an entity of a user type as its base type.
+- Changing an entity's type is an explicit operation that preserves the `id`. Category changes within the same concept (village → city) are temporal properties, not type changes.
 
-## 5. Nomes
+## 5. Names
 
-Uma entidade tem uma **lista de nomes**. Cada nome tem:
-- o texto;
-- intervalo de validade (opcional);
-- cultura ou idioma (opcional);
-- tipo: oficial, nativo, estrangeiro (exônimo), apelido, epíteto.
+An entity has a **list of names**. Each name has:
+- the text;
+- a validity interval (optional);
+- a culture or language (optional);
+- a kind: official, native (endonym), foreign (exonym), nickname, epithet.
 
-Um dos nomes é o **principal**, usado quando nenhum contexto escolhe outro. O nome exibido é escolhido pela data e pela cultura em foco.
+One of the names is the **primary** one, used when no context selects another. The displayed name is chosen by the date and culture in focus.
 
-**Invariantes**
-- Nomes **não são únicos**: duas cidades podem se chamar Kell. A identidade é sempre o `id`.
-- Renomear nunca muda a identidade.
+**Invariants**
+- Names are **not unique**: two cities can both be called Kell. Identity is always the `id`.
+- Renaming never changes identity.
 
-### Desambiguação
+### Disambiguation
 
-Como nomes se repetem, toda interface que lista ou referencia entidades mostra contexto suficiente para distingui-las: tipo, localização e período (por exemplo, "Kell — assentamento, Vale de Orm, 120–812"). Na escrita de links, o autocompletar mostra esse contexto, e o link sempre guarda o `id`, nunca o nome.
+Since names repeat, every interface that lists or references entities shows enough context to tell them apart: type, location and period (for example, "Kell — settlement, Vale of Orm, 120–812"). When writing links, autocomplete shows that context, and the link always stores the `id`, never the name.
 
-## 6. Identidade ao longo do tempo
+## 6. Identity over time
 
-**Princípio:** se duas fases históricas são "a mesma coisa", quem decide é o autor. O sistema oferece operações explícitas:
+**Principle:** whether two historical phases are "the same thing" is the author's decision, not the system's. The system offers explicit operations:
 
-| Situação | Operação | Resultado |
+| Situation | Operation | Result |
 |---|---|---|
-| Mudança de nome, governo, porte | Mudança de propriedade | Mesma entidade, novo valor numa propriedade temporal |
-| "Virou outra coisa" | Sucessão | Entidade nova com relação `sucede` |
-| Divisão | Cisão | Entidades novas com `separou-se de`; a original termina ou continua, conforme o autor |
-| União | Fusão histórica | Entidade nova com `formada por`, ou uma entidade absorve as outras |
+| Change of name, government, size | Property change | Same entity, new value in a temporal property |
+| "Became something else" | Succession | New entity with a `succeeds` relation |
+| Division | Split | New entities with `split_from`; the original ends or continues, as the author decides |
+| Union | Historical merger | New entity with `formed_from`, or one entity absorbs the others |
 
-**Invariantes**
-- O `id` nunca é compartilhado entre entidades nem reutilizado.
-- A continuidade histórica é expressa por **relações de linhagem** (`sucede`, `separou-se de`, `formada por`, `absorveu`).
-- Consultas históricas ("a história deste território") podem seguir as relações de linhagem.
+**Invariants**
+- An `id` is never shared between entities nor reused.
+- Historical continuity is expressed by **lineage relations** (`succeeds`, `split_from`, `formed_from`, `absorbed`).
+- Historical queries ("the history of this territory") can follow lineage relations.
 
-A fusão histórica (dois reinos que se unem no mundo) é diferente da fusão de duplicatas (seção 8), que corrige um erro do autor.
+A historical merger (two kingdoms uniting in the world) is different from merging duplicates (section 8), which fixes an author's mistake.
 
-## 7. Existência e propriedades temporais
+## 7. Existence and temporal properties
 
-- **Existência** é o intervalo em que a entidade existe no mundo. Os extremos podem ser abertos (uma cordilheira "sempre existiu").
-- Uma propriedade pode ser:
-  - **estática**: um valor só (espécie de um personagem, cor de exibição);
-  - **temporal**: uma lista de valores, cada um com intervalo de validade (porte: vila de 100 a 280, cidade a partir de 280).
-- Nomes, porte, governante, capital e controle de unidades territoriais (ADR-0011) são casos do mesmo mecanismo de propriedade temporal.
+- **Existence** is the interval during which the entity exists in the world. Either end can be open (a mountain range "has always existed").
+- A property can be:
+  - **static**: a single value (a character's species, a display color);
+  - **temporal**: a list of values, each with a validity interval (size: village from 100 to 280, city from 280 on).
+- Names, size, ruler, capital and control of territorial units (ADR-0011) are all cases of the same temporal property mechanism.
 
-**Invariantes**
-- Os intervalos de uma propriedade temporal ficam dentro da existência da entidade.
-- Numa mesma propriedade temporal de valor único, intervalos não se sobrepõem. Lacunas são permitidas e significam "desconhecido".
-- Propriedades que admitem vários valores simultâneos (como nomes) podem ter intervalos sobrepostos.
+**Invariants**
+- The intervals of a temporal property lie within the entity's existence.
+- In a single-valued temporal property, intervals do not overlap. Gaps are allowed and mean "unknown".
+- Properties that allow several simultaneous values (such as names) can have overlapping intervals.
 
-## 8. Fim, exclusão, referências quebradas e duplicatas
+## 8. End, deletion, broken references and duplicates
 
-Três operações distintas:
+Three distinct operations:
 
-### Fim no mundo
-A entidade deixa de existir no mundo (a cidade foi destruída em 812). O intervalo de existência é fechado. A entidade continua no projeto com toda a sua história, e as referências a ela continuam válidas.
+### End in the world
+The entity ceases to exist in the world (the city was destroyed in 812). The existence interval is closed. The entity stays in the project with its whole history, and references to it remain valid.
 
-### Exclusão do projeto
-O autor desiste da entidade. Ela vai para a **lixeira**, de onde pode ser restaurada.
+### Deletion from the project
+The author gives up on the entity. It goes to the **trash**, from which it can be restored.
 
-- Antes de excluir, o sistema mostra **quem referencia** a entidade.
-- Referências a entidades excluídas viram **referências quebradas**, sinalizadas pela validação.
+- Before deleting, the system shows **who references** the entity.
+- References to deleted entities become **broken references**, flagged by validation.
 
-### Resolução de referências quebradas
-O sistema oferece, para cada referência quebrada, individualmente ou em lote:
-- **restaurar** a entidade da lixeira;
-- **redirecionar** a referência para outra entidade;
-- **converter em esboço**: criar uma entidade com o nome e o tipo esperados, para ser escrita depois;
-- **remover** a referência.
+### Resolving broken references
+For each broken reference, individually or in bulk, the system offers to:
+- **restore** the entity from the trash;
+- **redirect** the reference to another entity;
+- **convert to a stub**: create an entity with the expected name and type, to be written later;
+- **remove** the reference.
 
-O mesmo vale para referências a entidades que nunca existiram (por exemplo, um link escrito à mão com `id` errado).
+The same applies to references to entities that never existed (for example, a hand-written link with a wrong `id`).
 
-### Esboços
-O autor pode criar uma entidade só com nome e tipo, para referenciá-la antes de escrevê-la ("o rei Aldric, pai de Halvard", sem artigo ainda). Esboços aparecem marcados como tal até receberem conteúdo.
+### Stubs
+The author can create an entity with only a name and a type, so it can be referenced before it is written ("King Aldric, Halvard's father", with no article yet). Stubs are marked as such until they get content.
 
-### Duplicatas
-Como nomes se repetem legitimamente, o sistema **nunca funde nada automaticamente** nem trata nomes iguais como erro. Ele oferece **conciliação**:
+### Duplicates
+Since names legitimately repeat, the system **never merges anything automatically** and never treats identical names as an error. It offers **reconciliation**:
 
-1. **Detecção de possíveis duplicatas**: entidades do mesmo tipo base com nomes iguais ou parecidos e localização ou período próximos são sugeridas para revisão.
-2. **Decisão do autor**, para cada par sugerido:
-   - **fundir**: escolher a entidade que fica, combinar nomes, propriedades, relações e texto (com revisão dos conflitos), e registrar o `id` absorvido como **alias** da que ficou;
-   - **marcar como distintas**: o par não é mais sugerido;
-   - **adiar**.
+1. **Detection of possible duplicates**: entities of the same base type with identical or similar names and nearby location or period are suggested for review.
+2. **The author's decision**, for each suggested pair:
+   - **merge**: pick the surviving entity, combine names, properties, relations and text (reviewing conflicts), and record the absorbed `id` as an **alias** of the survivor;
+   - **mark as distinct**: the pair is no longer suggested;
+   - **postpone**.
 
-**Invariantes**
-- Um alias sempre resolve para exatamente uma entidade existente (ou na lixeira).
-- Links que usam um `id` absorvido continuam funcionando.
-- Um `id` absorvido nunca volta a ser usado por outra entidade.
+**Invariants**
+- An alias always resolves to exactly one existing entity (or one in the trash).
+- Links that use an absorbed `id` keep working.
+- An absorbed `id` is never reused by another entity.
 
-## Impactos na arquitetura
+## Impact on the architecture
 
-A revisar ao fim dos temas do núcleo:
-- `world.toml`: a grade passa a ser declarada por espaço.
-- Camadas e localizações ganham a referência ao espaço.
-- Entidades: lista de nomes com metadados, propriedades temporais genéricas, aliases, estado de esboço.
-- Lixeira e validação de referências no núcleo; ferramentas de resolução na CLI e no aplicativo.
-- Novo ADR para o modelo de identidade e linhagem.
+To be revised at the end of the core topics:
+- `world.toml`: the grid becomes declared per space.
+- Layers and locations gain a reference to their space.
+- Entities: list of names with metadata, generic temporal properties, aliases, stub state.
+- Trash and reference validation in the core; resolution tools in the CLI and the application.
+- A new ADR for the identity and lineage model.

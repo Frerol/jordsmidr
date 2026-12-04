@@ -1,22 +1,22 @@
-# ADR-0005: Alturas em metros, float32
+# ADR-0005: Elevations in meters, float32
 
-- **Status:** Aceito
-- **Data:** 2026-12-04
+- **Status:** Accepted
+- **Date:** 2026-12-04
 
-## Contexto
+## Context
 
-O desenho original guardava alturas normalizadas entre 0 e 1. Tectônica, clima (gradiente térmico com a altitude), medições e a ponte com ferramentas externas precisam de valores físicos.
+The original design stored elevations normalized between 0 and 1. Tectonics, climate (temperature lapse rate with elevation), measurements and the bridge to external tools need physical values.
 
-## Decisão
+## Decision
 
-Alturas e profundidades são guardadas em **metros, float32, com sinal**. O nível do mar é configurável no manifesto (`sea_level_m`). A normalização para 0–1 ou 0–65535 acontece só na exportação.
+Elevations and depths are stored in **meters, float32, signed**. Sea level is configurable in the manifest (`sea_level_m`). Normalization to 0–1 or 0–65535 happens only on export.
 
-## Consequências
+## Consequences
 
-- Ferramentas usam os valores diretamente nas contas físicas.
-- Parâmetros de ferramentas ficam em unidades físicas (`ridge_amplitude_m`, `talus_angle_deg`), mais intuitivos.
-- A importação de um PNG exige informar a faixa de altitudes que ele representa.
+- Tools use the values directly in physical computations.
+- Tool parameters are in physical units (`ridge_amplitude_m`, `talus_angle_deg`), which is more intuitive.
+- Importing a PNG requires stating the elevation range it represents.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **Normalizado 0–1 com escala no manifesto**: compatível com PNG, mas obriga toda ferramenta a converter.
+- **Normalized 0–1 with a scale in the manifest**: compatible with PNG, but forces every tool to convert.

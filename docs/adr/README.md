@@ -1,32 +1,33 @@
-# Registro de decisões de arquitetura (ADRs)
+# Architecture Decision Records (ADRs)
 
-Cada decisão estrutural fica registrada num arquivo curto com contexto, decisão, consequências e alternativas. Uma decisão nunca é apagada: quando muda, um ADR novo a substitui e o antigo é marcado como "Substituído por ADR-XXXX".
+Each structural decision is recorded in a short file with context, decision, consequences and alternatives. A decision is never deleted: when it changes, a new ADR supersedes it and the old one is marked "Superseded by ADR-XXXX".
 
-| ADR | Decisão | Status |
+| ADR | Decision | Status |
 |---|---|---|
-| [0001](0001-suite-of-decoupled-tools.md) | Suíte de ferramentas desacopladas com núcleo comum | Aceito |
-| [0002](0002-rust-tauri-python-lab.md) | Rust no núcleo, Tauri no desktop, Python como laboratório | Aceito |
-| [0003](0003-entities-as-markdown.md) | Entidades em Markdown com frontmatter + índice SQLite | Aceito |
-| [0004](0004-abstract-grid.md) | Grade abstrata: plana primeiro, equirretangular depois | Aceito |
-| [0005](0005-heights-in-meters.md) | Alturas em metros, float32 | Aceito |
-| [0006](0006-tiff-float32-rasters.md) | Rasters internos em TIFF float32 | Aceito |
-| [0007](0007-sharing-via-sync-and-git.md) | Compartilhamento por sincronização de pastas e git | Aceito |
-| [0008](0008-time-scale-and-calendars.md) | Escala de tempo única com vários calendários | Aceito |
-| [0009](0009-text-generation-deferred.md) | Geração de nomes e textos adiada | Aceito |
-| [0010](0010-base-grid-and-detail-areas.md) | Grade base, áreas de detalhe e generalização por zoom | Aceito |
-| [0011](0011-political-geography-territorial-units.md) | Geografia política por unidades territoriais | Aceito |
-| [0012](0012-staleness-is-a-warning.md) | Camadas desatualizadas geram só aviso | Aceito |
+| [0001](0001-suite-of-decoupled-tools.md) | Suite of decoupled tools with a shared core | Accepted |
+| [0002](0002-rust-tauri-python-lab.md) | Rust core, Tauri desktop, Python as a lab | Accepted |
+| [0003](0003-entities-as-markdown.md) | Entities as Markdown with frontmatter + SQLite index | Accepted |
+| [0004](0004-abstract-grid.md) | Abstract grid: flat first, equirectangular later | Accepted |
+| [0005](0005-heights-in-meters.md) | Elevations in meters, float32 | Accepted |
+| [0006](0006-tiff-float32-rasters.md) | Internal rasters as float32 TIFF | Accepted |
+| [0007](0007-sharing-via-sync-and-git.md) | Sharing through folder sync and git | Accepted |
+| [0008](0008-time-scale-and-calendars.md) | Single time scale with several calendars | Accepted |
+| [0009](0009-text-generation-deferred.md) | Name and text generation deferred | Accepted |
+| [0010](0010-base-grid-and-detail-areas.md) | Base grid, detail areas and zoom generalization | Accepted |
+| [0011](0011-political-geography-territorial-units.md) | Political geography through territorial units | Accepted |
+| [0012](0012-staleness-is-a-warning.md) | Stale layers only produce warnings | Accepted |
+| [0013](0013-language-policy.md) | American English as the primary language | Accepted |
 
-## Modelo
+## Template
 
 ```markdown
-# ADR-XXXX: título
+# ADR-XXXX: title
 
-- **Status:** Proposto | Aceito | Substituído por ADR-YYYY
-- **Data:** AAAA-MM-DD
+- **Status:** Proposed | Accepted | Superseded by ADR-YYYY
+- **Date:** YYYY-MM-DD
 
-## Contexto
-## Decisão
-## Consequências
-## Alternativas consideradas
+## Context
+## Decision
+## Consequences
+## Alternatives considered
 ```

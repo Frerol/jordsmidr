@@ -1,96 +1,99 @@
 # Roadmap
 
-Os marcos seguem a ordem de interesse: primeiro a orografia e a ida e volta com a hidrologia, depois o aplicativo, e então a gestão do mundo (entidades, tempo, política). A tectônica e o clima vêm depois, junto com a grade esférica.
+Milestones follow the order of interest: first orography and the round trip with hydrology, then the application, and then world management (entities, time, politics). Tectonics and climate come later, together with the spherical grid.
 
-## M0 — Fundação
-- [ ] Workspace Cargo com `jordsmidr-core` e `jordsmidr-cli`
-- [ ] CI no GitHub Actions (`fmt`, `clippy`, `test`)
-- [ ] Manifesto `world.toml` com `schema_version` (leitura, validação, gravação determinística)
-- [ ] Interface da grade abstrata + implementação `flat` (x leste, y norte, origem inferior esquerda)
-- [ ] Camadas referenciam sua grade (base ou área de detalhe), mesmo que só a base exista por enquanto
-- [ ] Camadas raster: leitura e gravação de TIFF float32 + `.layer.json`
-- [ ] Proveniência com hash das entradas e aviso de camadas desatualizadas (sem bloquear nada)
-- [ ] Seed derivada por ferramenta a partir da seed do mundo
-- [ ] CLI: `new`, `layer import` (PNG 8/16 bits → metros), `layer export`, `status`
-- [ ] Projeto de exemplo em `examples/` com um heightmap rudimentar
-- [ ] Estrutura do `lab/` (ambiente Python, leitura e gravação dos formatos do projeto)
+Before any code, the core concepts are defined in [`concepts/`](concepts/).
 
-## M1 — Orografia
-- [ ] Protótipo no `lab/` e ajuste dos parâmetros padrão
-- [ ] Crate `jordsmidr-orography`: máscara (dada ou derivada), ruído ridged multifractal, combinação
-- [ ] Erosão térmica paralelizada
-- [ ] Erosão hidráulica leve (opcional)
-- [ ] CLI `orography run`
-- [ ] Imagem de comparação antes/depois (hillshade) para validação visual
-- [ ] Testes de formato, faixa, determinismo e ângulo de repouso
+## M0 — Foundation
+- [ ] Cargo workspace with `jordsmidr-core` and `jordsmidr-cli`
+- [ ] CI on GitHub Actions (`fmt`, `clippy`, `test`)
+- [ ] `world.toml` manifest with `schema_version` (reading, validation, deterministic writing)
+- [ ] Abstract grid interface + `flat` implementation (x east, y north, bottom-left origin)
+- [ ] Layers reference their grid (base or detail area), even though only the base exists for now
+- [ ] Raster layers: reading and writing float32 TIFF + `.layer.json`
+- [ ] Provenance with input hashes and stale-layer warnings (blocking nothing)
+- [ ] Per-tool seed derived from the world seed
+- [ ] CLI: `new`, `layer import` (8/16-bit PNG → meters), `layer export`, `status`
+- [ ] Sample project in `examples/` with a rough heightmap
+- [ ] `lab/` structure (Python environment, reading and writing project formats)
 
-## M2 — Ponte com a hidrologia
-- [ ] Exportação PNG/RAW 16 bits + `export.json`, com recorte opcional
-- [ ] Importação de relevo, máscaras e fluxo acumulado de volta em metros
-- [ ] `hydro diff` entre o relevo enviado e o recebido
-- [ ] Guia para pelo menos uma ferramenta externa (Gaea ou Wilbur) em `docs/guides/`
-- [ ] (Opcional) vetorizar rios em GeoJSON
+## M1 — Orography
+- [ ] Prototype in `lab/` and tuning of default parameters
+- [ ] `jordsmidr-orography` crate: mask (given or derived), ridged multifractal noise, blending
+- [ ] Parallelized thermal erosion
+- [ ] Light hydraulic erosion (optional)
+- [ ] `orography run` CLI command
+- [ ] Before/after comparison image (hillshade) for visual validation
+- [ ] Shape, range, determinism and talus angle tests
 
-## M3 — Aplicativo desktop (casca)
-- [ ] ADR do framework da interface (JS puro ou framework com build)
-- [ ] Projeto Tauri em `app/` chamando os crates
-- [ ] Abrir e criar projetos
-- [ ] Visualização de camadas raster (relevo sombreado, máscaras) e vetoriais, com zoom e pan
-- [ ] Ferramentas de inspeção: altitude no cursor, perfil de elevação, distância, área, hipsometria
-- [ ] Rodar ferramentas em segundo plano com progresso e cancelamento
-- [ ] Indicação de camadas desatualizadas
+## M2 — Hydrology bridge
+- [ ] 16-bit PNG/RAW export + `export.json`, with optional cropping
+- [ ] Import of terrain, masks and flow accumulation back in meters
+- [ ] `hydro diff` between the terrain sent and the terrain received
+- [ ] Guide for at least one external tool (Gaea or Wilbur) in `docs/guides/`
+- [ ] (Optional) vectorize rivers into GeoJSON
 
-## M4 — Entidades (códex)
-- [ ] Schemas de tipos de entidade no núcleo (lugar, personagem, facção, cultura, religião…)
-- [ ] Leitura e gravação de entidades Markdown com frontmatter, ida e volta sem alterar bytes
-- [ ] Relações tipadas e validação (links quebrados, IDs duplicados)
-- [ ] Índice SQLite reconstruível com busca por texto e relações inversas
-- [ ] Detecção de mudanças feitas fora do programa
-- [ ] Editor de entidades no aplicativo
-- [ ] Entidades com localização exibidas no mapa
-- [ ] Generalização por zoom com `min_scale`
-- [ ] Campo de visibilidade e filtros
+## M3 — Desktop application (shell)
+- [ ] ADR for the interface framework (plain JS or a framework with a build step)
+- [ ] Tauri project in `app/` calling the crates
+- [ ] Interface localization: `en-US` by default, `pt-BR` as the second locale
+- [ ] Open and create projects
+- [ ] Viewing raster (shaded relief, masks) and vector layers, with zoom and pan
+- [ ] Inspection tools: elevation under the cursor, elevation profile, distance, area, hypsometry
+- [ ] Running tools in the background with progress and cancellation
+- [ ] Stale-layer indication
 
-## M5 — Crônica
-- [ ] Escala de tempo interna em segundos, duração do dia configurável, datas com precisão (de `hour` e `day_part` a `era`)
-- [ ] Calendários customizados em TOML, vários por mundo
-- [ ] Eventos ligados a lugares e entidades
-- [ ] Linha do tempo no aplicativo com filtros por região, entidade e era
-- [ ] Intervalos de validade em entidades e relações
+## M4 — Entities (codex)
+- [ ] Entity type schemas in the core (place, character, faction, culture, religion…)
+- [ ] Reading and writing Markdown entities with frontmatter, byte-exact round trip
+- [ ] Typed relations and validation (broken links, duplicate IDs)
+- [ ] Rebuildable SQLite index with text search and inverse relations
+- [ ] Detection of changes made outside the program
+- [ ] Entity editor in the application
+- [ ] Entities with a location shown on the map
+- [ ] Zoom generalization with `min_scale`
+- [ ] Visibility field and filters
 
-## M6 — Geografia política
-- [ ] Unidades territoriais (polígonos estáveis) e edição no aplicativo
-- [ ] Histórico de controle por unidade e fronteiras derivadas por data
-- [ ] Eventos que transferem unidades
-- [ ] Geometrias de exceção (zonas disputadas, territórios vagos)
-- [ ] Assentamentos com porte por período e versões da mancha urbana
-- [ ] Estradas
-- [ ] Controle deslizante de tempo no mapa
-- [ ] Subdivisão de unidades com versionamento da divisão
+## M5 — Chronicle
+- [ ] Internal time scale in seconds, configurable day length, dates with precision (from `hour` and `day_part` to `era`)
+- [ ] Custom calendars in TOML, several per world
+- [ ] Events linked to places and entities
+- [ ] Timeline in the application with filters by region, entity and era
+- [ ] Validity intervals on entities and relations
 
-## M7 — Tectônica e grade esférica
-- [ ] Implementação da grade `equirectangular`
-- [ ] Placas desenhadas pelo usuário com tipo de crosta, idade e movimento (polo de Euler)
-- [ ] Classificação de fronteiras (convergente, divergente, transformante) e velocidades relativas
-- [ ] Máscaras de orogenia com tipo, orientação das cristas e idade, consumíveis pela orografia
-- [ ] Exportação de recortes planos projetados para a hidrologia
-- [ ] Batimetria: plataforma, talude, dorsais e fossas
+## M6 — Political geography
+- [ ] Territorial units (stable polygons) and editing in the application
+- [ ] Control history per unit and borders derived by date
+- [ ] Events that transfer units
+- [ ] Exception geometries (disputed zones, vague territories)
+- [ ] Settlements with size class per period and urban footprint versions
+- [ ] Roads
+- [ ] Time slider on the map
+- [ ] Subdividing units with versioning of the division
 
-## M8 — Clima
-- [ ] Temperatura por latitude e altitude
-- [ ] Ventos predominantes e chuva orográfica com sombra de chuva
-- [ ] Correntes oceânicas simplificadas
-- [ ] Classificação de Köppen e máscara de biomas
+## M7 — Tectonics and spherical grid
+- [ ] `equirectangular` grid implementation
+- [ ] User-drawn plates with crust type, age and motion (Euler pole)
+- [ ] Boundary classification (convergent, divergent, transform) and relative velocities
+- [ ] Orogeny masks with type, ridge orientation and age, consumable by orography
+- [ ] Export of projected flat crops for hydrology
+- [ ] Bathymetry: shelf, slope, ridges and trenches
 
-## Ideias futuras
-- Simulação tectônica completa como modo opcional
-- Litologia e resistência das rochas alimentando a erosão
-- Áreas de detalhe em alta resolução (até o nível de prédio), com rasters em blocos se necessário
-- Nível do mar variável (eras glaciais)
-- Geradores de nomes e textos a partir de definições do usuário (ADR-0009)
-- Grafo de relações no aplicativo
-- Exportação de site estático somente leitura, filtrado por visibilidade
-- Pacotes `.zip` do mundo
-- Integração com git no aplicativo (salvar versão, sincronizar)
-- Exportação GeoTIFF para o QGIS
-- Integração com o Obsidian
+## M8 — Climate
+- [ ] Temperature by latitude and elevation
+- [ ] Prevailing winds and orographic precipitation with rain shadow
+- [ ] Simplified ocean currents
+- [ ] Köppen classification and biome mask
+
+## Future ideas
+- Full tectonic simulation as an optional mode
+- Lithology and rock resistance feeding erosion
+- High-resolution detail areas (down to the building level), with tiled rasters if needed
+- Variable sea level (ice ages)
+- Name and text generators driven by user definitions (ADR-0009)
+- Relation graph in the application
+- Read-only static site export, filtered by visibility
+- `.zip` world packages
+- Git integration in the application (save version, sync)
+- GeoTIFF export for QGIS
+- Obsidian integration

@@ -1,37 +1,37 @@
-# Modelo conceitual
+# Conceptual model
 
-Esta pasta define os conceitos do domínio do Jordsmidr: o que cada coisa **é**, que propriedades tem, o que é sempre verdade sobre ela (invariantes) e como se relaciona com as outras. É independente de formato de arquivo e de linguagem de programação. A arquitetura (`../ARCHITECTURE.md`) e os ADRs (`../adr/`) implementam o que está aqui.
+This folder defines the concepts of Jordsmidr's domain: what each thing **is**, which properties it has, what is always true about it (invariants) and how it relates to the others. It is independent of file formats and programming languages. The architecture (`../ARCHITECTURE.md`) and the ADRs (`../adr/`) implement what is defined here.
 
-Cada tema é discutido, decidido e registrado antes de o código correspondente ser escrito.
+Each topic is discussed, decided and recorded before the corresponding code is written.
 
-| Tema | Documento | Status |
+| Topic | Document | Status |
 |---|---|---|
-| 1.1 Mundo, entidade e identidade | [01-world-entity-identity.md](01-world-entity-identity.md) | Decidido |
-| 1.2 Espaço: lugares, geometrias, camadas | — | Pendente |
-| 1.3 Tempo: datas, intervalos, calendários, eras, datas relativas | — | Pendente |
-| 1.4 Relações e eventos | — | Pendente |
-| 1.5 Verdade, fontes e versões | — | Pendente |
-| 1.6 Proveniência e ciclo de vida dos dados | — | Pendente |
+| 1.1 World, entity and identity | [01-world-entity-identity.md](01-world-entity-identity.md) | Decided |
+| 1.2 Space: places, geometries, layers | — | Pending |
+| 1.3 Time: dates, intervals, calendars, eras, relative dates | — | Pending |
+| 1.4 Relations and events | — | Pending |
+| 1.5 Truth, sources and versions | — | Pending |
+| 1.6 Provenance and data lifecycle | — | Pending |
 
-Depois dos temas do núcleo vêm o esboço intermediário de cada módulo e o design completo da orografia e da ponte com a hidrologia. Por fim, a arquitetura e os ADRs são revisados com o que mudou.
+After the core topics come an intermediate sketch of each module and the full design of orography and the hydrology bridge. Finally, the architecture and the ADRs are revised with whatever changed.
 
-## Glossário
+## Glossary
 
-Termos definidos até agora. Cada um aponta para o documento que o define.
+Terms defined so far. Each one points to the document that defines it.
 
-| Termo | Definição curta | Documento |
+| Term | Short definition | Document |
 |---|---|---|
-| Mundo | Contêiner de tudo que é compartilhado: entidades, espaços, calendários, linha do tempo | 01 |
-| Espaço | Superfície com geometria própria (grade, camadas) dentro de um mundo | 01 |
-| Campo | Valor definido em todo ponto de um espaço (altitude, temperatura); vira camada | 01 |
-| Entidade | Coisa identificável do mundo, que pode ter nome, ser referenciada e ter história | 01 |
-| Tipo base | Tipo de entidade com significado conhecido pelo núcleo e pelas ferramentas | 01 |
-| Tipo do usuário | Tipo criado pelo autor que estende um tipo base | 01 |
-| Faceta | Conjunto de propriedades que um tipo acrescenta à base comum | 01 |
-| Nome | Denominação de uma entidade, com período, cultura e tipo | 01 |
-| Existência | Intervalo em que a entidade existe no mundo | 01 |
-| Propriedade temporal | Propriedade cujo valor muda no tempo, como lista de valores com intervalos | 01 |
-| Linhagem | Relações de continuidade histórica entre entidades: sucessão, cisão, fusão | 01 |
-| Alias | Identificador de uma entidade absorvida numa fusão de duplicatas, que continua resolvendo para a entidade que ficou | 01 |
-| Referência quebrada | Referência a uma entidade excluída ou inexistente | 01 |
-| Esboço | Entidade criada só com nome e tipo, para ser referenciada antes de ser escrita | 01 |
+| World | Container of everything that is shared: entities, spaces, calendars, timeline | 01 |
+| Space | A surface with its own geometry (grid, layers) within a world | 01 |
+| Field | A value defined at every point of a space (elevation, temperature); becomes a layer | 01 |
+| Entity | An identifiable thing in the world, which can have a name, be referenced and have a history | 01 |
+| Base type | An entity type whose meaning is known to the core and the tools | 01 |
+| User type | A type created by the author that extends a base type | 01 |
+| Facet | A set of properties that a type adds to the common base | 01 |
+| Name | A designation of an entity, with period, culture and kind | 01 |
+| Existence | The interval during which an entity exists in the world | 01 |
+| Temporal property | A property whose value changes over time, as a list of values with intervals | 01 |
+| Lineage | Relations of historical continuity between entities: succession, split, merger | 01 |
+| Alias | The identifier of an entity absorbed when merging duplicates, which keeps resolving to the surviving entity | 01 |
+| Broken reference | A reference to a deleted or nonexistent entity | 01 |
+| Stub | An entity created with only a name and type, so it can be referenced before it is written | 01 |

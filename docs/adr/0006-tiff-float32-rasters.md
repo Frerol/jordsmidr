@@ -1,28 +1,28 @@
-# ADR-0006: Rasters internos em TIFF float32
+# ADR-0006: Internal rasters as float32 TIFF
 
-- **Status:** Aceito
-- **Data:** 2026-12-04
+- **Status:** Accepted
+- **Date:** 2026-12-04
 
-## Contexto
+## Context
 
-As camadas raster precisam de precisão de ponto flutuante, sinal (batimetria) e legibilidade fora do programa, sem dependências pesadas num aplicativo desktop.
+Raster layers need floating-point precision, a sign (bathymetry) and readability outside the program, without heavy dependencies in a desktop application.
 
-## Decisão
+## Decision
 
-- Rasters internos em **TIFF float32 de uma banda**, lidos e gravados pelo crate `tiff`.
-- Metadados (tipo, unidade, grade, proveniência) num arquivo `.layer.json` ao lado.
-- **PNG/RAW de 16 bits** só na exportação para ferramentas externas.
-- **GeoTIFF** como exportação opcional para o QGIS, em versão futura.
+- Internal rasters as **single-band float32 TIFF**, read and written with the `tiff` crate.
+- Metadata (kind, unit, grid, provenance) in a `.layer.json` file alongside.
+- **16-bit PNG/RAW** only for export to external tools.
+- **GeoTIFF** as an optional export for QGIS, in a future version.
 
-## Consequências
+## Consequences
 
-- Sem dependência de GDAL no produto.
-- Os arquivos abrem em ferramentas científicas e de imagem comuns e no laboratório Python (`tifffile`).
-- Mundos muito grandes podem exigir um formato em blocos (por exemplo, Zarr) no futuro; isso seria um ADR novo.
+- No GDAL dependency in the product.
+- The files open in common scientific and image tools and in the Python lab (`tifffile`).
+- Very large worlds may require a chunked format (such as Zarr) in the future; that would be a new ADR.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **PNG 16 bits**: inteiro, perde precisão e sinal.
-- **NPY**: ilegível fora do Python.
-- **GeoTIFF via GDAL**: georreferenciado, mas pesado de empacotar.
-- **Zarr**: ótimo para mundos enormes, menos interoperável. Fica como opção futura.
+- **16-bit PNG**: integer, loses precision and sign.
+- **NPY**: unreadable outside Python.
+- **GeoTIFF through GDAL**: georeferenced, but heavy to package.
+- **Zarr**: great for huge worlds, less interoperable. Kept as a future option.

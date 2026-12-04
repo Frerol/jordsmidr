@@ -1,46 +1,47 @@
 # CLAUDE.md
 
-Instruções para agentes de IA (Claude Code, Codex etc.) que trabalham neste repositório.
+Instructions for AI agents (Claude Code, Codex, etc.) working in this repository.
 
-## Contexto
+## Context
 
-Jordsmidr é uma suíte de ferramentas para criar e gerenciar mundos de fantasia: geografia física, geografia política, história e entidades (personagens, facções, culturas…), tudo ancorado em espaço e tempo. Leia `README.md` e `docs/ARCHITECTURE.md` antes de mudanças estruturais. As decisões estão em `docs/adr/` e o plano de trabalho em `docs/ROADMAP.md`.
+Jordsmidr is a tool suite for creating and managing fantasy worlds: physical geography, political geography, history and entities (characters, factions, cultures…), all anchored in space and time. Read `README.md`, `docs/concepts/` and `docs/ARCHITECTURE.md` before structural changes. Decisions live in `docs/adr/` and the work plan in `docs/ROADMAP.md`.
 
-## Idioma
+## Language
 
-- Converse com o usuário em **português**.
-- Documentação em português.
-- Código, nomes de variáveis, funções e mensagens de commit em **inglês**.
+- The project's primary language is **American English**. **All** documentation, code, identifiers, comments and commit messages are written in American English.
+- **Brazilian Portuguese** is the secondary language of the product: it is the second interface locale, after `en-US`. No documentation is written in Portuguese.
+- Talk to the user in **Brazilian Portuguese** (their native language), but write everything that goes into the repository in English.
 
 ## Stack
 
-- **Rust** (workspace Cargo em `crates/`) para o núcleo, as ferramentas e a CLI.
-- **Tauri** (`app/`) para o aplicativo desktop.
-- **Python** só em `lab/`, para prototipar algoritmos. Nada fora de `lab/` depende de Python.
+- **Rust** (Cargo workspace in `crates/`) for the core, the tools and the CLI.
+- **Tauri** (`app/`) for the desktop application.
+- **Python** only in `lab/`, for prototyping algorithms. Nothing outside `lab/` depends on Python.
 
-## Regras do projeto
+## Project rules
 
-- **Ferramentas desacopladas**: cada crate de ferramenta depende só de `jordsmidr-core`, nunca de outra ferramenta. Só a CLI e o app compõem ferramentas.
-- **Comunicação por arquivos**: ferramentas trocam dados só por camadas e entidades gravadas no projeto.
-- **Algoritmo separado de E/S**: o algoritmo é uma função pura; o adaptador de projeto cuida de leitura, gravação e proveniência.
-- **Não implementar hidrologia completa.** Rios vêm de ferramentas externas; aqui só se exportam, importam e gerenciam.
-- **Realismo suficiente, não extremo.** Prefira soluções simples e rápidas.
-- **Determinismo**: todo processo aleatório recebe `seed`, derivada da seed do mundo e do nome da ferramenta.
-- **Parâmetros no `world.toml`**, não fixos no código, com valores padrão documentados.
-- **Alturas em metros, float32, com sinal.** Rasters internos em TIFF float32 + `.layer.json`. PNG/RAW 16 bits só na exportação.
-- **Coordenadas de mundo** (metros na grade plana, graus na esférica) em vetores e entidades, nunca pixels. Na grade plana: x para leste, y para norte, origem no canto inferior esquerdo.
-- **Entidades**: um arquivo Markdown por entidade, identificadas por UUID estável. Os arquivos são a fonte de verdade; o índice SQLite é cache.
-- **Datas** na escala interna (segundos desde a época do mundo) com precisão. Calendários são conversões.
-- **Camadas desatualizadas só geram aviso**: nunca bloqueie nem refaça nada automaticamente.
-- **Gravação determinística** de arquivos de texto (chaves ordenadas, formatação fixa).
-- **Schemas versionados**: mudança de formato exige `schema_version` novo e migração.
-- Não versionar `output/`, `exports/`, `.jordsmidr/`, `target/` nem arquivos gerados grandes.
+- **Decoupled tools**: each tool crate depends only on `jordsmidr-core`, never on another tool. Only the CLI and the app compose tools.
+- **Communication through files**: tools exchange data only through layers and entities stored in the project.
+- **Algorithm separate from I/O**: the algorithm is a pure function; the project adapter handles reading, writing and provenance.
+- **Do not implement full hydrology.** Rivers come from external tools; here they are only exported, imported and managed.
+- **Realistic enough, not extreme.** Prefer simple, fast solutions.
+- **Determinism**: every random process takes a `seed`, derived from the world seed and the tool name.
+- **Parameters in `world.toml`**, not hard-coded, with documented defaults.
+- **Elevations in meters, float32, signed.** Internal rasters are float32 TIFF + `.layer.json`. 16-bit PNG/RAW only for export.
+- **World coordinates** (meters on the flat grid, degrees on the spherical one) in vectors and entities, never pixels. On the flat grid: x points east, y points north, origin at the bottom-left corner.
+- **Entities**: one Markdown file per entity, identified by a stable UUID. The files are the source of truth; the SQLite index is a cache.
+- **Dates** on the internal scale (seconds since the world epoch) with a precision. Calendars are conversions.
+- **Stale layers only produce warnings**: never block or automatically redo anything.
+- **Deterministic writing** of text files (sorted keys, fixed formatting).
+- **Versioned schemas**: a format change requires a new `schema_version` and a migration.
+- Do not commit `output/`, `exports/`, `.jordsmidr/`, `target/` or large generated files.
 
-## Fluxo de trabalho
+## Workflow
 
-- Trabalhe um marco do roadmap por vez e marque as caixas concluídas em `docs/ROADMAP.md`.
-- Decisões estruturais novas viram um ADR em `docs/adr/` (e entram no índice `docs/adr/README.md`).
-- Ao adicionar ou mudar uma ferramenta, documente entradas, saídas e parâmetros em `docs/modules/<ferramenta>.md`.
-- Toda função de geração tem testes com `cargo test`: formato, faixa de valores e determinismo com a mesma seed.
-- Antes de concluir: `cargo fmt`, `cargo clippy -- -D warnings` e `cargo test` sem erros.
-- Para mudanças visuais, gere uma imagem de comparação em `output/` e mostre ao usuário.
+- Work on one roadmap milestone at a time and check off completed items in `docs/ROADMAP.md`.
+- New concepts are defined in `docs/concepts/` (and added to the glossary) before they are implemented.
+- New structural decisions become an ADR in `docs/adr/` (and are added to the index in `docs/adr/README.md`).
+- When adding or changing a tool, document its inputs, outputs and parameters in `docs/modules/<tool>.md`.
+- Every generation function has tests with `cargo test`: shape, value range and determinism with the same seed.
+- Before finishing: `cargo fmt`, `cargo clippy -- -D warnings` and `cargo test` with no errors.
+- For visual changes, generate a comparison image in `output/` and show it to the user.

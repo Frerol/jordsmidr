@@ -1,30 +1,30 @@
-# ADR-0004: Grade abstrata: plana primeiro, equirretangular depois
+# ADR-0004: Abstract grid: flat first, equirectangular later
 
-- **Status:** Aceito
-- **Data:** 2026-12-04
+- **Status:** Accepted
+- **Date:** 2026-12-04
 
-## Contexto
+## Context
 
-Mundos regionais (um continente) cabem bem numa grade plana. Tectônica de placas e clima pressupõem uma esfera. As ferramentas externas de hidrologia trabalham no plano.
+Regional worlds (a single continent) fit well on a flat grid. Plate tectonics and climate assume a sphere. External hydrology tools work on a plane.
 
-## Decisão
+## Decision
 
-O núcleo define uma **grade abstrata** (conversão entre coordenadas de mundo e células, distâncias e áreas) com duas implementações:
+The core defines an **abstract grid** (conversion between world coordinates and cells, distances and areas) with two implementations:
 
-- `flat`: coordenadas em metros, com x para leste, y para norte e origem no canto inferior esquerdo, como no QGIS. Implementada primeiro.
-- `equirectangular`: longitude e latitude. Implementada junto com a tectônica.
+- `flat`: coordinates in meters, with x pointing east, y pointing north and the origin at the bottom-left corner, as in QGIS. Implemented first.
+- `equirectangular`: longitude and latitude. Implemented together with tectonics.
 
-Camadas vetoriais usam coordenadas de mundo, nunca pixels. A inversão entre o eixo y (para norte) e a ordem das linhas do raster (que começa no topo) fica escondida na grade. Um projeto pode ter, além da grade base, áreas de detalhe em resolução maior (ADR-0010). A tectônica pode simular internamente numa malha geodésica e rasterizar o resultado na grade do projeto. A exportação para hidrologia sempre gera recortes planos.
+Vector layers use world coordinates, never pixels. The inversion between the y axis (pointing north) and raster row order (starting at the top) is hidden inside the grid. Besides the base grid, a project can have higher-resolution detail areas (ADR-0010). Tectonics may simulate internally on a geodesic mesh and rasterize the result onto the project grid. Export for hydrology always produces flat crops.
 
-## Consequências
+## Consequences
 
-- Ferramentas são escritas contra a interface da grade, não contra uma geometria específica.
-- A interface precisa ser desenhada com cuidado já no primeiro marco, mesmo com uma só implementação.
-- Seguir a convenção dos mapas facilita a troca de dados com o QGIS e outras ferramentas de geografia.
-- A projeção equirretangular distorce perto dos polos; ferramentas sensíveis a isso precisam considerar a área real das células.
+- Tools are written against the grid interface, not against a specific geometry.
+- The interface must be designed carefully in the first milestone, even with a single implementation.
+- Following the map convention makes data exchange with QGIS and other geography tools easier.
+- The equirectangular projection distorts near the poles; tools sensitive to that must take the real cell area into account.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- **Só plano**: mais simples, mas tectônica e clima viram aproximações sem polos.
-- **Só esfera**: coerente, mas complica todos os casos regionais.
-- **Cubemap**: pouca distorção, mas emendas entre faces complicam todas as ferramentas.
+- **Flat only**: simpler, but tectonics and climate become approximations without poles.
+- **Sphere only**: coherent, but complicates every regional case.
+- **Cubemap**: little distortion, but seams between faces complicate every tool.
