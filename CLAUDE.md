@@ -32,6 +32,7 @@ Jordsmidr is a tool suite for creating and managing fantasy worlds: physical geo
 - **Entities**: one Markdown file per entity, identified by a stable UUID. The files are the source of truth; the SQLite index is a cache.
 - **Dates** on the internal scale (seconds since the world epoch) with a precision. Calendars are conversions.
 - **Stale layers only produce warnings**: never block or automatically redo anything.
+- **Permissive authoring** (ADR-0014): never refuse an edit because content is incomplete or inconsistent. Only structural guarantees are enforced; every other rule is a check that reports issues. Computations must handle missing, contradictory and unresolved inputs.
 - **Deterministic writing** of text files (sorted keys, fixed formatting).
 - **Versioned schemas**: a format change requires a new `schema_version` and a migration.
 - Do not commit `output/`, `exports/`, `.jordsmidr/`, `target/` or large generated files.
