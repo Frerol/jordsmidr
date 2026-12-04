@@ -31,7 +31,14 @@ This refines ADR-0008, which stored dates directly on the internal scale. ADR-00
 ### Absolute time
 The world defines **absolute time**: the internal scale, the world epoch and the units of the absolute calendar (the length of an "absolute day" and of an "absolute year"). Absolute time is the **supreme reference**: every event, in every space, has its place on it. That is what puts something that happened on the astral plane and something that happened in the material world on the same timeline.
 
-The author chooses the absolute units freely. For convenience, the defaults may copy the astronomy of the main planet, but there is no link: changing a space's astronomy never changes absolute time.
+Absolute time is **based on the main space**:
+- One space is the world's **main space** (typically the main planet). By definition, its local time runs at the rate of absolute time.
+- The absolute units are **constants** taken from the main space's **reference astronomy**: the day and year lengths the author chooses as canonical (typically the planet's "present" values, such as 1 day = 86,400 s and 1 year = 365.2422 days).
+- The **epoch** is chosen by the author. It can be any moment, including the formation of the main planet.
+
+The units are constants even if the main space's actual astronomy changes over deep time (a day that lengthens over billions of years, for example). That actual astronomy can be modeled as temporal properties of the space, for climate or seasons, without affecting absolute time. This mirrors how geology counts "4.5 billion years ago" in present-day years.
+
+Since dates are stored as written, the author can start with an approximate year length (365.25 days) and refine it later without breaking recorded dates.
 
 ### Local time
 Each space has:
@@ -44,7 +51,8 @@ The time flow can change over history, piecewise ("from absolute year 12000 on, 
 **Calendars** are cultural conventions defined on top of a space's astronomy, which can be imprecise, be reformed, or drift relative to the seasons. Each calendar belongs to a space and counts that space's local time. A date written in a calendar of the astral plane is converted to the plane's local time and then to absolute time.
 
 **Invariants**
-- Absolute time is defined at world level and does not depend on any space.
+- Absolute time is the reference for every space. Its units are constants derived from the main space's reference astronomy.
+- The main space's local time runs at the rate of absolute time.
 - Local time never runs backwards relative to absolute time: the mapping between them is monotonic, so every local date corresponds to exactly one absolute moment.
 - Seasons are tied to a space's astronomy, not to calendars.
 
@@ -59,9 +67,17 @@ Real time travel (going back in absolute time) would require an entity to exist 
 
 Every world has a built-in **absolute calendar**:
 - it counts only **years** and **day of the year**, in the absolute units defined by the world;
-- it is the calendar of absolute time and is not tied to any space;
+- it is the calendar of absolute time, with the main space's reference year and day as units;
+- when the absolute year is not a whole number of days (365.2422, for example), the fraction is distributed automatically: most years have 365 days and some have 366, with no leap rule to define;
 - every date, written in any calendar of any space, also shows its absolute equivalent ("20th of the 3rd month of 820, Caill calendar → day 64 of year 12503");
 - the author can write dates directly in it, for example before deciding which cultural calendar to use.
+
+### Deep time
+With the epoch at the formation of the main planet, recorded history may fall around absolute year 4,500,000,000. To keep that practical:
+- the internal scale (`i64` seconds) covers about 292 billion years;
+- deep dates use explicit uncertainty ("4.5 billion years ago ± 50 million");
+- geological eras are historical periods (section 5), which are entities;
+- every date can also be displayed **relative to the present** ("66 million years ago"), which is how deep time is usually read; cultural calendars handle recorded history.
 
 ## 4. Calendars
 
@@ -126,7 +142,7 @@ Whether narratives can contradict each other or the world's canon is part of top
 
 To be revised at the end of the core topics:
 - ADR-0008: dates stored as written (calendar, fields, precision, explicit uncertainty), with a computed interval on the internal scale; cached in the index, never the source of truth.
-- Absolute time units defined at world level (absolute day and year).
+- Main space and its reference astronomy; absolute units derived from it as constants; author-chosen epoch.
 - Astronomy (day, year, moons, start of day, seasons) and piecewise monotonic time flow per space.
 - Built-in absolute calendar; cultural calendars belong to a space.
 - Calendar definition format covering weeks, irregular months, intercalary days, leap cycles, lunisolar cycles, year numbering and eras anchored to events.
