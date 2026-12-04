@@ -1,45 +1,90 @@
 # Roadmap
 
+Os marcos seguem a ordem de interesse: primeiro a orografia e a ida e volta com a hidrologia, depois o aplicativo, e então a gestão do mundo (entidades, tempo, política). A tectônica e o clima vêm depois, junto com a grade esférica.
+
 ## M0 — Fundação
-- [ ] Estrutura do pacote Python (`pyproject.toml`, `jordsmidr/`)
-- [ ] Leitura do `world.toml`
-- [ ] Carregar e salvar heightmaps (PNG 8/16 bits ↔ float32)
-- [ ] Heightmap de exemplo em `examples/`
-- [ ] CLI básica com `typer` ou `argparse`
+- [ ] Workspace Cargo com `jordsmidr-core` e `jordsmidr-cli`
+- [ ] CI no GitHub Actions (`fmt`, `clippy`, `test`)
+- [ ] Manifesto `world.toml` com `schema_version` (leitura, validação, gravação determinística)
+- [ ] Interface da grade abstrata + implementação `flat`
+- [ ] Camadas raster: leitura e gravação de TIFF float32 + `.layer.json`
+- [ ] Proveniência com hash das entradas e detecção de camadas desatualizadas
+- [ ] Seed derivada por ferramenta a partir da seed do mundo
+- [ ] CLI: `new`, `layer import` (PNG 8/16 bits → metros), `layer export`, `status`
+- [ ] Projeto de exemplo em `examples/` com um heightmap rudimentar
+- [ ] Estrutura do `lab/` (ambiente Python, leitura e gravação dos formatos do projeto)
 
-## M1 — Viewer com o heightmap cru
-O objetivo é ver o mundo no navegador o quanto antes.
-- [ ] Hillshade simples
-- [ ] Rampa de cores por altitude
-- [ ] Gerador de tiles
-- [ ] `viewer/index.html` com Leaflet `CRS.Simple`
-- [ ] `features.geojson` de exemplo com 2 ou 3 cidades
-- [ ] Comando `serve`
+## M1 — Orografia
+- [ ] Protótipo no `lab/` e ajuste dos parâmetros padrão
+- [ ] Crate `jordsmidr-orography`: máscara (dada ou derivada), ruído ridged multifractal, combinação
+- [ ] Erosão térmica paralelizada
+- [ ] Erosão hidráulica leve (opcional)
+- [ ] CLI `orography run`
+- [ ] Imagem de comparação antes/depois (hillshade) para validação visual
+- [ ] Testes de formato, faixa, determinismo e ângulo de repouso
 
-## M2 — Montanhas
-- [ ] Máscara de montanhas (do usuário ou por limiar de altitude)
-- [ ] Ruído ridged multifractal com seed
-- [ ] Erosão térmica com `numba`
-- [ ] Comparação lado a lado antes/depois
-- [ ] Ajuste dos parâmetros padrão
+## M2 — Ponte com a hidrologia
+- [ ] Exportação PNG/RAW 16 bits + `export.json`, com recorte opcional
+- [ ] Importação de relevo, máscaras e fluxo acumulado de volta em metros
+- [ ] `hydro diff` entre o relevo enviado e o recebido
+- [ ] Guia para pelo menos uma ferramenta externa (Gaea ou Wilbur) em `docs/guides/`
+- [ ] (Opcional) vetorizar rios em GeoJSON
 
-## M3 — Hidrologia importada
-- [ ] Guia de exportação e importação no Gaea/Wilbur (em `docs/`)
-- [ ] Importar a máscara de rios e lagos
-- [ ] Renderizar a água nas camadas
-- [ ] (Opcional) vetorizar os rios em GeoJSON
+## M3 — Aplicativo desktop (casca)
+- [ ] ADR da tecnologia da interface web
+- [ ] Projeto Tauri em `app/` chamando os crates
+- [ ] Abrir e criar projetos
+- [ ] Visualização de camadas raster (relevo sombreado, máscaras) e vetoriais, com zoom e pan
+- [ ] Ferramentas de inspeção: altitude no cursor, perfil de elevação, distância, área, hipsometria
+- [ ] Rodar ferramentas em segundo plano com progresso e cancelamento
+- [ ] Indicação de camadas desatualizadas
 
-## M4 — Mapa rico
-- [ ] Camadas de fronteiras, estradas e regiões
-- [ ] Rótulos dependentes do zoom
-- [ ] Barra de escala (`km_per_pixel`)
-- [ ] Busca de lugares por nome
-- [ ] Publicação no GitHub Pages
+## M4 — Entidades (códex)
+- [ ] Schemas de tipos de entidade no núcleo (lugar, personagem, facção, cultura, religião…)
+- [ ] Leitura e gravação de entidades Markdown com frontmatter, ida e volta sem alterar bytes
+- [ ] Relações tipadas e validação (links quebrados, IDs duplicados)
+- [ ] Índice SQLite reconstruível com busca por texto e relações inversas
+- [ ] Detecção de mudanças feitas fora do programa
+- [ ] Editor de entidades no aplicativo
+- [ ] Entidades com localização exibidas no mapa
+- [ ] Campo de visibilidade e filtros
+
+## M5 — Crônica
+- [ ] Escala de tempo interna e datas com precisão
+- [ ] Calendários customizados em TOML, vários por mundo
+- [ ] Eventos ligados a lugares e entidades
+- [ ] Linha do tempo no aplicativo com filtros por região, entidade e era
+- [ ] Intervalos de validade em entidades e relações
+
+## M6 — Geografia política
+- [ ] Entidades políticas com versões de geometria no tempo
+- [ ] Edição de fronteiras no aplicativo
+- [ ] Assentamentos e estradas
+- [ ] Controle deslizante de tempo no mapa
+
+## M7 — Tectônica e grade esférica
+- [ ] Implementação da grade `equirectangular`
+- [ ] Placas desenhadas pelo usuário com tipo de crosta, idade e movimento (polo de Euler)
+- [ ] Classificação de fronteiras (convergente, divergente, transformante) e velocidades relativas
+- [ ] Máscaras de orogenia com tipo, orientação das cristas e idade, consumíveis pela orografia
+- [ ] Exportação de recortes planos projetados para a hidrologia
+- [ ] Batimetria: plataforma, talude, dorsais e fossas
+
+## M8 — Clima
+- [ ] Temperatura por latitude e altitude
+- [ ] Ventos predominantes e chuva orográfica com sombra de chuva
+- [ ] Correntes oceânicas simplificadas
+- [ ] Classificação de Köppen e máscara de biomas
 
 ## Ideias futuras
-- Erosão hidráulica leve para ravinas
-- Máscara de biomas pintável
-- Estilos de mapa alternativos (pergaminho, topográfico, satélite)
-- Editor de features no próprio viewer
-- Integração com o vault do Obsidian (popups com links para as notas)
-- Migração das partes pesadas para Rust/GPU, se o desempenho exigir
+- Simulação tectônica completa como modo opcional
+- Litologia e resistência das rochas alimentando a erosão
+- Recortes regionais em alta resolução como subprojetos
+- Nível do mar variável (eras glaciais)
+- Geradores de nomes e textos a partir de definições do usuário (ADR-0009)
+- Grafo de relações no aplicativo
+- Exportação de site estático somente leitura, filtrado por visibilidade
+- Pacotes `.zip` do mundo
+- Integração com git no aplicativo (salvar versão, sincronizar)
+- Exportação GeoTIFF para o QGIS
+- Integração com o Obsidian

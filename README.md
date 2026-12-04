@@ -2,68 +2,44 @@
 
 > *Jarðsmiðr* — "ferreiro da terra", em nórdico antigo.
 
-Ferramenta para criar mundos de fantasia navegáveis: transforma um heightmap rudimentar em terreno com montanhas convincentes e publica o resultado como um mapa web interativo, no estilo Google Maps (zoom, pan, camadas e marcadores), mas sem a pretensão de chegar no nível de detalhe dele.
+Suíte de ferramentas para criar e gerenciar mundos de fantasia. Cada ferramenta resolve uma parte do mundo (relevo, tectônica, clima, geografia política, história, personagens) e todas conversam entre si por um formato de projeto comum.
 
-## Objetivo
+O diferencial é que **tudo tem lugar e data**. A geografia é dado de verdade, não uma imagem decorativa, e a história é uma linha do tempo estruturada. Isso permite ver as fronteiras de um ano qualquer, saber onde um personagem estava num evento ou listar o que aconteceu numa região.
 
-1. Partir de um **heightmap rudimentar** desenhado à mão (PNG em tons de cinza).
-2. Gerar **montanhas minimamente realistas**, com cristas, cumes e encostas plausíveis. Realismo extremo não é meta.
-3. Importar a **hidrologia** (rios, lagos, bacias) de softwares especializados, sem reimplementá-la aqui.
-4. Renderizar **camadas visuais**: relevo sombreado, cores por altitude/bioma, rios.
-5. Cortar tudo em **tiles** e exibir num **visualizador web** com camadas de dados editáveis: cidades, fronteiras, estradas, pontos de interesse.
+## Módulos
 
-## Pipeline
+| Módulo | O que faz |
+|---|---|
+| **Geografia física** | Gera e processa dados: orografia a partir de um heightmap rudimentar, tectônica de placas, ponte com ferramentas externas de hidrologia, clima |
+| **Geografia política** | Entidades políticas, fronteiras que mudam no tempo, assentamentos, estradas |
+| **Crônica** | Calendários customizados (vários por mundo), eras, eventos, linha do tempo |
+| **Códex** | Entidades escritas pelo usuário: personagens, facções, culturas, religiões, espécies, artefatos, ligadas entre si, a lugares e a datas |
 
-```
-heightmap rudimentar (PNG)
-        │
-        ▼
-[1] terrain   → montanhas: máscara + ruído ridged multifractal + erosão térmica
-        │
-        ▼
-[2] hidrologia externa (Gaea / Wilbur / World Machine) → rios, lagos
-        │
-        ▼
-[3] render    → hillshade, mapa de cores, composição de camadas
-        │
-        ▼
-[4] tiles     → pirâmide de tiles {z}/{x}/{y}.png
-        │
-        ▼
-[5] viewer    → Leaflet (CRS.Simple) + GeoJSON com nomes e marcadores
-```
+A geração automática de nomes e textos não está excluída, mas fica para depois do núcleo.
 
-Cada etapa é independente e lê/escreve arquivos. Dá para rodar o visualizador com o heightmap rudimentar desde o início e melhorar o terreno depois, sem refazer o resto.
+## Princípios
 
-## Estrutura planejada
-
-```
-jordsmidr/
-├── jordsmidr/            # pacote Python
-│   ├── terrain/          # geração de montanhas, ruído, erosão
-│   ├── render/           # hillshade, colormaps, composição
-│   ├── tiles/            # geração da pirâmide de tiles
-│   └── cli.py            # linha de comando
-├── viewer/               # visualizador web estático (Leaflet)
-│   ├── index.html
-│   └── data/features.geojson
-├── examples/             # heightmaps de exemplo
-├── docs/                 # arquitetura, roadmap, decisões
-└── output/               # resultados gerados (fora do git)
-```
+- **O mundo é uma pasta.** Arquivos de texto e rasters abertos, legíveis sem o programa, versionáveis em git e sincronizáveis por Dropbox, Drive ou Syncthing.
+- **Ferramentas independentes, contrato comum.** Cada ferramenta lê e escreve camadas e entidades do projeto. Nenhuma depende de outra.
+- **Base, não produto final.** As ferramentas físicas entregam dados (alturas em metros, máscaras, vetores) para o usuário usar onde quiser, inclusive no QGIS.
+- **Realismo suficiente.** Plausibilidade, não simulação científica.
+- **Não reinventar a hidrologia.** Rios e bacias vêm de ferramentas especializadas (Gaea, World Machine, Wilbur). Aqui eles são exportados, importados e gerenciados.
+- **Determinismo.** Todo processo aleatório recebe uma `seed`.
 
 ## Stack
 
-- **Python 3.11+**: `numpy`, `numba` (desempenho), `Pillow`, `scipy`
-- **Tiles**: gerador próprio em Python, ou `gdal2tiles` como alternativa
-- **Visualizador**: HTML/JS estático com [Leaflet](https://leafletjs.com/) em `CRS.Simple`
+- **Rust**: núcleo e ferramentas (workspace Cargo), CLI.
+- **Tauri**: aplicativo desktop, com a interface em tecnologias web.
+- **Python**: só como laboratório para prototipar algoritmos (`lab/`), fora do produto distribuído.
 
 ## Status
 
-🚧 Fase inicial: só a documentação. Veja [`docs/ROADMAP.md`](docs/ROADMAP.md).
+🚧 Fase de escopo e arquitetura. Ainda não há código. Veja [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Documentação
 
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): etapas, formatos de dados e algoritmos
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): núcleo, contratos de dados e organização do código
+- [`docs/adr/`](docs/adr/): registro das decisões de arquitetura
+- [`docs/modules/`](docs/modules/): documentação de cada ferramenta
 - [`docs/ROADMAP.md`](docs/ROADMAP.md): marcos de desenvolvimento
 - [`CLAUDE.md`](CLAUDE.md): instruções para agentes de IA que trabalham no repositório
