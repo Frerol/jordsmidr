@@ -15,6 +15,14 @@ Each topic is discussed, decided and recorded before the corresponding code is w
 
 After the core topics come an intermediate sketch of each module and the full design of orography and the hydrology bridge. Finally, the architecture and the ADRs are revised with whatever changed.
 
+## Open questions
+
+Questions raised during the core topics and deferred to a later stage:
+
+| Question | Raised in | Deferred to |
+|---|---|---|
+| Modeling religion and myth (myths as narratives, sources or their own type; pantheons, syncretism, heresies; creation myths vs. canonical history) | [05](05-truth-sources-versions.md#open-question-religion-and-myth) | Codex module sketch |
+
 ## Permissive authoring
 
 Authors build a world gradually: they think of characteristics and relations a little at a time. The program must never get in the way of that. This principle applies to every topic (ADR-0014):

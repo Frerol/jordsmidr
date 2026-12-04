@@ -74,6 +74,20 @@ Edit history and undo are covered by ADR-0014 and by git.
 
 Sources and claims can have an optional **reliability**: a simple scale (high, medium, low, unknown) plus free text ("written by the victor; inflates the enemy's numbers"). It is information for the author and for filters only. The system does not compute a "probable truth" from it.
 
+## Open question: religion and myth
+
+Myths and legends are usually religious elements. How to model them is deferred to the module sketches, together with the codex (religions, cultures, pantheons). Pieces already available:
+- a religion is an entity and a **belief holder**: its account of creation is a set of claims attributed to it;
+- sacred texts are **sources**;
+- deities have a **reality status**: in a fantasy world they may actually exist (canonical, acting in the world) or not, and a real deity can still be the subject of false myths;
+- divine realms can be **spaces**, with their own time flow;
+- religious calendars (holy days, festivals) are **calendars** of a culture.
+
+Questions to answer then:
+- Is a myth a narrative, a source, or a type of its own?
+- How to represent pantheons, syncretism (two religions merging deities) and heresies (divergent versions of the same religion)?
+- How do creation myths coexist with the canonical history of the world (for example, an epoch at the formation of the main planet)?
+
 ## Impact on the architecture
 
 To be revised at the end of the core topics:
