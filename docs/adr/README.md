@@ -17,7 +17,8 @@ Each structural decision is recorded in a short file with context, decision, con
 | [0011](0011-political-geography-territorial-units.md) | Political geography through territorial units | Accepted |
 | [0012](0012-staleness-is-a-warning.md) | Stale layers only produce warnings | Accepted |
 | [0013](0013-language-policy.md) | American English as the primary language | Accepted |
-| [0014](0014-permissive-authoring.md) | Permissive authoring: nothing blocks editing | Accepted |
+| [0014](0014-permissive-authoring.md) | Permissive authoring: nothing blocks editing | Accepted (amended by ADR-0015) |
+| [0015](0015-calm-interface.md) | Calm interface: issues are pulled, never pushed | Accepted |
 
 ## Template
 

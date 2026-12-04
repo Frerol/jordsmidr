@@ -33,6 +33,7 @@ Jordsmidr is a tool suite for creating and managing fantasy worlds: physical geo
 - **Dates** on the internal scale (seconds since the world epoch) with a precision. Calendars are conversions.
 - **Stale layers only produce warnings**: never block or automatically redo anything.
 - **Permissive authoring** (ADR-0014): never refuse an edit because content is incomplete or inconsistent. Only structural guarantees are enforced; every other rule is a check that reports issues. Computations must handle missing, contradictory and unresolved inputs.
+- **Calm interface** (ADR-0015): no notifications, pop-ups, toasts, sounds or alarming counters. Issues are shown in context and in a panel the user opens; only data at risk is reported proactively, once, without blocking.
 - **Deterministic writing** of text files (sorted keys, fixed formatting).
 - **Versioned schemas**: a format change requires a new `schema_version` and a migration.
 - Do not commit `output/`, `exports/`, `.jordsmidr/`, `target/` or large generated files.
