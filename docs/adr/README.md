@@ -13,6 +13,9 @@ Cada decisão estrutural fica registrada num arquivo curto com contexto, decisã
 | [0007](0007-sharing-via-sync-and-git.md) | Compartilhamento por sincronização de pastas e git | Aceito |
 | [0008](0008-time-scale-and-calendars.md) | Escala de tempo única com vários calendários | Aceito |
 | [0009](0009-text-generation-deferred.md) | Geração de nomes e textos adiada | Aceito |
+| [0010](0010-base-grid-and-detail-areas.md) | Grade base, áreas de detalhe e generalização por zoom | Aceito |
+| [0011](0011-political-geography-territorial-units.md) | Geografia política por unidades territoriais | Aceito |
+| [0012](0012-staleness-is-a-warning.md) | Camadas desatualizadas geram só aviso | Aceito |
 
 ## Modelo
 

@@ -28,9 +28,10 @@ Jordsmidr é uma suíte de ferramentas para criar e gerenciar mundos de fantasia
 - **Determinismo**: todo processo aleatório recebe `seed`, derivada da seed do mundo e do nome da ferramenta.
 - **Parâmetros no `world.toml`**, não fixos no código, com valores padrão documentados.
 - **Alturas em metros, float32, com sinal.** Rasters internos em TIFF float32 + `.layer.json`. PNG/RAW 16 bits só na exportação.
-- **Coordenadas de mundo** (metros na grade plana, graus na esférica) em vetores e entidades, nunca pixels.
+- **Coordenadas de mundo** (metros na grade plana, graus na esférica) em vetores e entidades, nunca pixels. Na grade plana: x para leste, y para norte, origem no canto inferior esquerdo.
 - **Entidades**: um arquivo Markdown por entidade, identificadas por UUID estável. Os arquivos são a fonte de verdade; o índice SQLite é cache.
-- **Datas** na escala interna (dias desde a época do mundo) com precisão. Calendários são conversões.
+- **Datas** na escala interna (segundos desde a época do mundo) com precisão. Calendários são conversões.
+- **Camadas desatualizadas só geram aviso**: nunca bloqueie nem refaça nada automaticamente.
 - **Gravação determinística** de arquivos de texto (chaves ordenadas, formatação fixa).
 - **Schemas versionados**: mudança de formato exige `schema_version` novo e migração.
 - Não versionar `output/`, `exports/`, `.jordsmidr/`, `target/` nem arquivos gerados grandes.

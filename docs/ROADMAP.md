@@ -6,9 +6,10 @@ Os marcos seguem a ordem de interesse: primeiro a orografia e a ida e volta com 
 - [ ] Workspace Cargo com `jordsmidr-core` e `jordsmidr-cli`
 - [ ] CI no GitHub Actions (`fmt`, `clippy`, `test`)
 - [ ] Manifesto `world.toml` com `schema_version` (leitura, validação, gravação determinística)
-- [ ] Interface da grade abstrata + implementação `flat`
+- [ ] Interface da grade abstrata + implementação `flat` (x leste, y norte, origem inferior esquerda)
+- [ ] Camadas referenciam sua grade (base ou área de detalhe), mesmo que só a base exista por enquanto
 - [ ] Camadas raster: leitura e gravação de TIFF float32 + `.layer.json`
-- [ ] Proveniência com hash das entradas e detecção de camadas desatualizadas
+- [ ] Proveniência com hash das entradas e aviso de camadas desatualizadas (sem bloquear nada)
 - [ ] Seed derivada por ferramenta a partir da seed do mundo
 - [ ] CLI: `new`, `layer import` (PNG 8/16 bits → metros), `layer export`, `status`
 - [ ] Projeto de exemplo em `examples/` com um heightmap rudimentar
@@ -31,7 +32,7 @@ Os marcos seguem a ordem de interesse: primeiro a orografia e a ida e volta com 
 - [ ] (Opcional) vetorizar rios em GeoJSON
 
 ## M3 — Aplicativo desktop (casca)
-- [ ] ADR da tecnologia da interface web
+- [ ] ADR do framework da interface (JS puro ou framework com build)
 - [ ] Projeto Tauri em `app/` chamando os crates
 - [ ] Abrir e criar projetos
 - [ ] Visualização de camadas raster (relevo sombreado, máscaras) e vetoriais, com zoom e pan
@@ -47,20 +48,25 @@ Os marcos seguem a ordem de interesse: primeiro a orografia e a ida e volta com 
 - [ ] Detecção de mudanças feitas fora do programa
 - [ ] Editor de entidades no aplicativo
 - [ ] Entidades com localização exibidas no mapa
+- [ ] Generalização por zoom com `min_scale`
 - [ ] Campo de visibilidade e filtros
 
 ## M5 — Crônica
-- [ ] Escala de tempo interna e datas com precisão
+- [ ] Escala de tempo interna em segundos, duração do dia configurável, datas com precisão (de `hour` e `day_part` a `era`)
 - [ ] Calendários customizados em TOML, vários por mundo
 - [ ] Eventos ligados a lugares e entidades
 - [ ] Linha do tempo no aplicativo com filtros por região, entidade e era
 - [ ] Intervalos de validade em entidades e relações
 
 ## M6 — Geografia política
-- [ ] Entidades políticas com versões de geometria no tempo
-- [ ] Edição de fronteiras no aplicativo
-- [ ] Assentamentos e estradas
+- [ ] Unidades territoriais (polígonos estáveis) e edição no aplicativo
+- [ ] Histórico de controle por unidade e fronteiras derivadas por data
+- [ ] Eventos que transferem unidades
+- [ ] Geometrias de exceção (zonas disputadas, territórios vagos)
+- [ ] Assentamentos com porte por período e versões da mancha urbana
+- [ ] Estradas
 - [ ] Controle deslizante de tempo no mapa
+- [ ] Subdivisão de unidades com versionamento da divisão
 
 ## M7 — Tectônica e grade esférica
 - [ ] Implementação da grade `equirectangular`
@@ -79,7 +85,7 @@ Os marcos seguem a ordem de interesse: primeiro a orografia e a ida e volta com 
 ## Ideias futuras
 - Simulação tectônica completa como modo opcional
 - Litologia e resistência das rochas alimentando a erosão
-- Recortes regionais em alta resolução como subprojetos
+- Áreas de detalhe em alta resolução (até o nível de prédio), com rasters em blocos se necessário
 - Nível do mar variável (eras glaciais)
 - Geradores de nomes e textos a partir de definições do usuário (ADR-0009)
 - Grafo de relações no aplicativo

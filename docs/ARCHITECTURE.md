@@ -89,10 +89,18 @@ height = 4096
 cell_size_m = 250.0      # só para "flat"
 # planet_radius_m = 6.371e6   # só para "equirectangular"
 
+[[detail_areas]]         # opcional, zero ou mais
+id = "kell-city"
+origin_m = [512000.0, 230000.0]   # canto inferior esquerdo, em coordenadas de mundo
+width = 4000
+height = 3000
+cell_size_m = 2.0
+
 [elevation]
 sea_level_m = 0.0
 
 [time]
+seconds_per_day = 86400  # duração do dia no mundo
 default_calendar = "reckoning-of-kings"
 
 [tools.orography]
@@ -107,10 +115,28 @@ O núcleo define uma **grade abstrata** que converte entre coordenadas de mundo 
 
 | Tipo | Coordenadas de mundo | Uso |
 |---|---|---|
-| `flat` | metros (x para leste, y para sul, origem no canto superior esquerdo) | mundos regionais; implementada primeiro |
+| `flat` | metros (x para leste, y para norte, origem no canto inferior esquerdo, como no QGIS) | mundos regionais; implementada primeiro |
 | `equirectangular` | longitude/latitude em graus | planetas inteiros; implementada junto com a tectônica |
 
-Todas as camadas raster de um projeto usam a grade do manifesto. Recortes regionais em resolução maior são **subprojetos** com grade própria e referência ao projeto pai.
+A ordem das linhas num raster começa no topo (norte). Essa inversão em relação ao eixo y fica escondida dentro da grade: ferramentas e entidades só lidam com coordenadas de mundo.
+
+### Resolução: grade base e áreas de detalhe
+
+O mundo pode ter precisão até o nível de prédio, mas isso vale de formas diferentes para cada tipo de dado:
+
+- **Vetores e entidades** usam coordenadas de mundo em `f64`, sem grade. Uma casa pode ser um ponto ou polígono com precisão de centímetros em qualquer lugar.
+- **Rasters** não podem ter essa resolução no mundo inteiro (um continente de 4.000 km a 10 m por célula teria centenas de GB por camada). Por isso, um projeto tem:
+  - uma **grade base**, que cobre o mundo inteiro numa resolução moderada;
+  - zero ou mais **áreas de detalhe**, retângulos com resolução maior (por exemplo, uma cidade a 2 m por célula), declaradas no manifesto.
+
+Tudo fica no **mesmo projeto** e no mesmo sistema de coordenadas. Cada camada raster declara a que grade pertence (`"grid": "base"` ou o `id` da área de detalhe). As ferramentas trabalham sobre uma grade por vez.
+
+### Generalização por zoom
+
+A visualização abstrai o mundo conforme o zoom, como em qualquer mapa:
+- cada entidade tem uma **escala mínima** (`min_scale`) a partir da qual aparece: o reino em qualquer zoom, a cidade a partir de um nível, a casa só de perto;
+- uma cidade aparece como ponto no zoom afastado e como bairros e prédios no zoom próximo;
+- os rasters usam automaticamente a grade base ou uma área de detalhe, conforme o zoom.
 
 Ferramentas externas de hidrologia trabalham no plano. Num mundo esférico, a exportação sempre gera recortes planos projetados.
 
@@ -135,7 +161,7 @@ Ferramentas externas de hidrologia trabalham no plano. Num mundo esférico, a ex
   "dtype": "float32",
   "unit": "m",
   "nodata": null,
-  "grid": "world",
+  "grid": "base",
   "provenance": {
     "tool": "jordsmidr-orography",
     "tool_version": "0.1.0",
@@ -151,21 +177,23 @@ Ferramentas externas de hidrologia trabalham no plano. Num mundo esférico, a ex
 
 `kind` pode ser `height`, `mask`, `scalar`, `categorical` ou `vector`. A origem pode ser uma ferramenta, uma pintura manual (`"tool": "manual"`) ou uma importação (`"tool": "import"`, com a ferramenta externa indicada).
 
-A proveniência permite detectar camadas **desatualizadas**: se o hash de uma entrada não bate mais com a camada atual, a saída precisa ser refeita. Isso substitui um sistema de build.
+A proveniência permite detectar camadas **desatualizadas**: se o hash de uma entrada não bate mais com a camada atual, a saída provavelmente precisa ser refeita. Isso é **só um aviso** (no `status` e na interface): nada é bloqueado nem refeito automaticamente, e as ferramentas sempre rodam com as entradas atuais, funcionando normalmente mesmo com camadas desatualizadas.
 
 ## Pilar 2: tempo
 
 ### Escala interna
 
-Todas as datas são guardadas numa escala única: **dias inteiros (`i64`) desde a época do mundo**, que pode ser negativa. A época é um ponto arbitrário escolhido pelo usuário.
+Todas as datas são guardadas numa escala única: **segundos inteiros (`i64`) desde a época do mundo**, que podem ser negativos. A época é um ponto arbitrário escolhido pelo usuário. Um `i64` em segundos cobre centenas de bilhões de anos.
+
+A duração do dia é configurável (`seconds_per_day` no manifesto), já que um mundo de fantasia pode ter um dia diferente de 24 horas.
 
 Datas históricas costumam ser imprecisas, então uma data guarda também a precisão:
 
 ```toml
-date = { day = 109574, precision = "year" }     # "por volta do ano 300"
+date = { t = 9467280000, precision = "year" }     # "por volta do ano 300"
 ```
 
-Precisões: `day`, `month`, `year`, `decade`, `century`, `era`, `unknown`.
+Precisões: `hour`, `day_part` (blocos de 1/4 de dia: madrugada, manhã, tarde, noite), `day`, `month`, `year`, `decade`, `century`, `era`, `unknown`.
 
 Intervalos de validade (`valid_from`, `valid_to`) usam o mesmo formato, e qualquer extremo pode ficar em aberto.
 
@@ -186,11 +214,12 @@ id: 6f1c2a9e-3b7d-4c1e-9a52-8d0f4e7b1c33
 type: character
 name: Halvard Ironside
 visibility: public          # public | gm | private
-valid_from: { day: 98210, precision: year }
-valid_to:   { day: 121530, precision: year }
+valid_from: { t: 8485344000, precision: year }
+valid_to:   { t: 10500192000, precision: year }
 location: { entity: 1a7e… }    # ou coordenadas de mundo
+min_scale: 4                   # nível de zoom a partir do qual aparece
 relations:
-  - { type: member_of, target: 0b44…, valid_from: { day: 110200, precision: year } }
+  - { type: member_of, target: 0b44…, valid_from: { t: 9521280000, precision: year } }
   - { type: born_in,   target: 1a7e… }
 ---
 
@@ -202,9 +231,19 @@ Texto livre escrito pelo usuário.
 - **`visibility`** permite exportar versões para jogadores sem o conteúdo do mestre.
 - **Tipos de entidade** e seus campos são definidos por schemas no núcleo, com campos extras livres para o usuário.
 
-### Entidades com geometria no tempo
+### Geografia política
 
-Entidades políticas (reinos, províncias) têm geometria que muda. Elas referenciam **versões de geometria**, cada uma com seu intervalo de validade, guardadas como GeoJSON em `layers/`. O detalhamento fica para o marco de geografia política.
+Fronteiras não são desenhadas por reino e por data. Elas são **derivadas** (ADR-0011):
+
+1. **Unidades territoriais**: o autor divide o mapa uma vez em unidades pequenas e estáveis (províncias, condados, vales), guardadas como polígonos.
+2. **Histórico de controle**: cada unidade tem uma lista de "quem controla, de quando até quando".
+3. **Fronteiras derivadas**: a fronteira de uma entidade política numa data é a união das unidades que ela controla naquela data.
+4. **Eventos**: um evento (um tratado, uma conquista) pode registrar transferências de unidades, de modo que a história política nasce dos eventos.
+5. **Exceções**: zonas disputadas, territórios nômades e fronteiras vagas podem ter geometria desenhada à mão com intervalo de validade.
+
+Assentamentos são entidades com fundação e abandono, **porte** que varia por períodos e, opcionalmente, **versões da mancha urbana** desenhadas em momentos-chave. Entre duas versões vale a mais recente, sem interpolação.
+
+O autor registra só o que lhe interessa. Períodos sem informação ficam em branco. O detalhamento fica para o marco de geografia política.
 
 ### Índice
 
@@ -223,10 +262,11 @@ Formas previstas de compartilhar: pasta sincronizada, repositório git, pacote `
 
 ## Aplicativo (Tauri)
 
+- No Tauri, a janela é desenhada com HTML, CSS e JavaScript por um componente do próprio sistema operacional. O aplicativo roda offline, sem navegador e sem servidor. Isso permite usar bibliotecas prontas de mapa (MapLibre, Leaflet), linha do tempo e grafo.
 - O lado Rust (`app/src-tauri`) expõe comandos que chamam os crates diretamente, sem processo auxiliar.
 - A interface web mostra o mapa (camadas raster e vetoriais), a linha do tempo, o editor de entidades e o grafo de relações.
 - Operações pesadas (gerar relevo, por exemplo) rodam em segundo plano com progresso e cancelamento.
-- A tecnologia da interface (JS puro ou framework com build) será decidida no marco do aplicativo e registrada num ADR.
+- O framework da interface (JS puro ou um framework com build, como Svelte ou React) será decidido no marco do aplicativo e registrado num ADR.
 
 ## CLI
 
