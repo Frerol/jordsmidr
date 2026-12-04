@@ -10,7 +10,7 @@ Each topic is discussed, decided and recorded before the corresponding code is w
 | 1.2 Space: places, geometries, layers | [02-space.md](02-space.md) | Decided |
 | 1.3 Time: dates, intervals, calendars, eras, relative dates | [03-time.md](03-time.md) | Decided |
 | 1.4 Relations and events | [04-relations-events.md](04-relations-events.md) | Decided |
-| 1.5 Truth, sources and versions | — | Pending |
+| 1.5 Truth, sources and versions | [05-truth-sources-versions.md](05-truth-sources-versions.md) | Decided |
 | 1.6 Provenance and data lifecycle | — | Pending |
 
 After the core topics come an intermediate sketch of each module and the full design of orography and the hydrology bridge. Finally, the architecture and the ADRs are revised with whatever changed.
@@ -87,3 +87,14 @@ Terms defined so far. Each one points to the document that defines it.
 | Sub-event | An event that is part of another event | 04 |
 | Ordering relation | `before`, `after`, `during` or `simultaneous_with` between events, usable without dates | 04 |
 | Effect | A change to an entity's temporal property, anchored to and caused by an event | 04 |
+| Canon | What actually happened in the world; the author's truth | 05 |
+| Claim | A statement attributed to a source or belief holder (or unattributed), which may agree or disagree with canon | 05 |
+| Undecided canon | A matter for which the author has recorded claims but not chosen the truth | 05 |
+| Source | An entity of base type `source`: a chronicle, inscription, song, oral tradition, letter | 05 |
+| Belief holder | Any entity a claim can be attributed to: character, culture, faction, religion | 05 |
+| Reality status | Whether an entity is canonical, legendary or undecided | 05 |
+| Mythologizes | A relation linking a legendary entity or event to the canonical one it distorts | 05 |
+| Author note | Content outside the world (reminders, rationale, references), never exported | 05 |
+| Divergence | A replacement of a canonical fact that applies only within a narrative | 05 |
+| Draft | A state of any element that keeps it out of views, exports and queries until the author asks | 05 |
+| Reliability | Optional, informative rating of a source or claim | 05 |
