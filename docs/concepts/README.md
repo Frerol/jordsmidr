@@ -50,6 +50,8 @@ Terms defined so far. Each one points to the document that defines it.
 | Reference astronomy | The canonical day and year lengths of a space; the main space's provides the default absolute units | 03 |
 | Local time | The time of a space, related to absolute time by its time flow | 03 |
 | Astronomy | Physical time facts of a space: day, year, moons, start of the day, seasons | 03 |
+| Physical mode | Astronomy described by fundamental quantities (rotation, orbit, precession), from which solar day, tropical year and synodic months are derived | 03 |
+| Simple mode | Astronomy described directly by solar day and year length | 03 |
 | Time flow | The monotonic, possibly piecewise mapping between a space's local time and absolute time | 03 |
 | Absolute calendar | Built-in calendar counting absolute years and day of the year, in absolute units | 03 |
 | Calendar | A cultural convention for naming dates, belonging to a space and defined on top of its astronomy | 03 |

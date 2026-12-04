@@ -49,6 +49,32 @@ Each space has:
 
 The time flow can change over history, piecewise ("from absolute year 12000 on, time in the fae realm runs twice as fast"). A space with no declared time flow runs at the same rate as absolute time.
 
+### Astronomical quantities
+"Day", "year" and "month" each have more than one meaning, measured against different references:
+
+| Quantity | Reference | Earth |
+|---|---|---|
+| Sidereal day | One full rotation relative to the stars | 23 h 56 min 4 s |
+| Mean solar day | From one noon to the next | 24 h |
+| Sidereal year | One full orbit relative to the stars | 365.2564 solar days = 366.2564 sidereal days |
+| Tropical year | From one equinox to the next (cycle of seasons) | 365.2422 solar days |
+| Sidereal month | One full orbit of a moon relative to the stars | 27.32 days |
+| Synodic month | From one new moon to the next | 29.53 days |
+
+A planet makes one more rotation relative to the stars than relative to its sun during each orbit, which explains the one-day difference in the sidereal year. The difference between the sidereal and tropical years comes from axial **precession**.
+
+A space's astronomy can be described in two modes:
+- **Physical mode**: the author enters the fundamental quantities (rotation period, orbital period, direction of rotation, precession period, and each moon's orbital period), and the system **derives** the mean solar day, the tropical year, the number of solar days per year and each moon's synodic month.
+- **Simple mode**: the author enters the solar day and the year in solar days directly ("24 h day, 365.25-day year"). Physical mode is optional and can be adopted later.
+
+By default, **absolute units use the mean solar day and the tropical year** of the main space, since those follow daily life and the seasons. The sidereal year can be chosen instead. Lunar calendars use synodic months.
+
+Edge cases the model accepts:
+- **retrograde rotation** (like Venus): the solar day is shorter than the sidereal day, and the derivation changes sign;
+- **tidally locked rotation** (always the same face to the sun): there is no solar day; the absolute day must then be defined independently, by detaching the absolute units from the main space.
+
+The internal scale stays in seconds; all of these are conversions.
+
 ### Calendars
 **Calendars** are cultural conventions defined on top of a space's astronomy, which can be imprecise, be reformed, or drift relative to the seasons. Each calendar belongs to a space and counts that space's local time. A date written in a calendar of the astral plane is converted to the plane's local time and then to absolute time.
 
@@ -145,7 +171,7 @@ Whether narratives can contradict each other or the world's canon is part of top
 To be revised at the end of the core topics:
 - ADR-0008: dates stored as written (calendar, fields, precision, explicit uncertainty), with a computed interval on the internal scale; cached in the index, never the source of truth.
 - Absolute units as world-level constants, following the main space's reference astronomy by default (detachable); author-chosen epoch; every space's time flow defined relative to absolute time.
-- Astronomy (day, year, moons, start of day, seasons) and piecewise monotonic time flow per space.
+- Astronomy (day, year, moons, start of day, seasons) in physical or simple mode, with derived quantities, and piecewise monotonic time flow per space.
 - Built-in absolute calendar; cultural calendars belong to a space.
 - Calendar definition format covering weeks, irregular months, intercalary days, leap cycles, lunisolar cycles, year numbering and eras anchored to events.
 - `period` and `narrative` base types; active narrative in the application; default present in the world.
