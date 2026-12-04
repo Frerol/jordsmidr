@@ -7,7 +7,7 @@ Each topic is discussed, decided and recorded before the corresponding code is w
 | Topic | Document | Status |
 |---|---|---|
 | 1.1 World, entity and identity | [01-world-entity-identity.md](01-world-entity-identity.md) | Decided |
-| 1.2 Space: places, geometries, layers | — | Pending |
+| 1.2 Space: places, geometries, layers | [02-space.md](02-space.md) | Decided |
 | 1.3 Time: dates, intervals, calendars, eras, relative dates | — | Pending |
 | 1.4 Relations and events | — | Pending |
 | 1.5 Truth, sources and versions | — | Pending |
@@ -35,3 +35,11 @@ Terms defined so far. Each one points to the document that defines it.
 | Alias | The identifier of an entity absorbed when merging duplicates, which keeps resolving to the surviving entity | 01 |
 | Broken reference | A reference to a deleted or nonexistent entity | 01 |
 | Stub | An entity created with only a name and type, so it can be referenced before it is written | 01 |
+| Geometry | Optional facet with the shape an entity occupies: point, line, area or multi-part | 02 |
+| Derived presence | An area computed from an entity's relations, for entities without their own geometry | 02 |
+| Location | Where an entity is: explicit (coordinates, geometry) or by reference to another entity | 02 |
+| Spatial precision | How precisely a location is known: exact, approximate, within, unknown | 02 |
+| Spatial containment | Physical inclusion computed from geometries; distinct from administrative membership | 02 |
+| Administrative membership | A temporal relation of belonging, independent of geography | 02 |
+| Patch | A layer covering part of another layer, storing a difference, with a validity interval | 02 |
+| Effective layer | A layer plus the patches valid on a given date | 02 |
