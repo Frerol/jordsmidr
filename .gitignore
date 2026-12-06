@@ -1,16 +1,24 @@
-# Python
+# Rust
+target/
+
+# Python (lab/)
 __pycache__/
 *.py[cod]
 *.egg-info/
 .venv/
 venv/
 .pytest_cache/
+.ipynb_checkpoints/
 
-# Resultados gerados
+# Generated output
 output/
+exports/
 *.npy
 
-# Editor / SO
+# World project cache and index
+.jordsmidr/
+
+# Editor / OS
 .vscode/
 .idea/
 .DS_Store

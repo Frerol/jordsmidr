@@ -1,45 +1,99 @@
 # Roadmap
 
-## M0 — Fundação
-- [ ] Estrutura do pacote Python (`pyproject.toml`, `jordsmidr/`)
-- [ ] Leitura do `world.toml`
-- [ ] Carregar e salvar heightmaps (PNG 8/16 bits ↔ float32)
-- [ ] Heightmap de exemplo em `examples/`
-- [ ] CLI básica com `typer` ou `argparse`
+Milestones follow the order of interest: first orography and the round trip with hydrology, then the application, and then world management (entities, time, politics). Tectonics and climate come later, together with the spherical grid.
 
-## M1 — Viewer com o heightmap cru
-O objetivo é ver o mundo no navegador o quanto antes.
-- [ ] Hillshade simples
-- [ ] Rampa de cores por altitude
-- [ ] Gerador de tiles
-- [ ] `viewer/index.html` com Leaflet `CRS.Simple`
-- [ ] `features.geojson` de exemplo com 2 ou 3 cidades
-- [ ] Comando `serve`
+Before any code, the core concepts are defined in [`concepts/`](concepts/).
 
-## M2 — Montanhas
-- [ ] Máscara de montanhas (do usuário ou por limiar de altitude)
-- [ ] Ruído ridged multifractal com seed
-- [ ] Erosão térmica com `numba`
-- [ ] Comparação lado a lado antes/depois
-- [ ] Ajuste dos parâmetros padrão
+## M0 — Foundation
+- [ ] Cargo workspace with `jordsmidr-core` and `jordsmidr-cli`
+- [ ] CI on GitHub Actions (`fmt`, `clippy`, `test`)
+- [ ] `world.toml` manifest with `schema_version` (reading, validation, deterministic writing)
+- [ ] Abstract grid interface + `flat` implementation (x east, y north, bottom-left origin)
+- [ ] Layers reference their grid (base or detail area), even though only the base exists for now
+- [ ] Raster layers: reading and writing float32 TIFF + `.layer.json`
+- [ ] Provenance with input hashes and stale-layer warnings (blocking nothing)
+- [ ] Per-tool seed derived from the world seed
+- [ ] CLI: `new`, `layer import` (8/16-bit PNG → meters), `layer export`, `status`
+- [ ] Sample project in `examples/` with a rough heightmap
+- [ ] `lab/` structure (Python environment, reading and writing project formats)
 
-## M3 — Hidrologia importada
-- [ ] Guia de exportação e importação no Gaea/Wilbur (em `docs/`)
-- [ ] Importar a máscara de rios e lagos
-- [ ] Renderizar a água nas camadas
-- [ ] (Opcional) vetorizar os rios em GeoJSON
+## M1 — Orography
+- [ ] Prototype in `lab/` and tuning of default parameters
+- [ ] `jordsmidr-orography` crate: mask (given or derived), ridged multifractal noise, blending
+- [ ] Parallelized thermal erosion
+- [ ] Light hydraulic erosion (optional)
+- [ ] `orography run` CLI command
+- [ ] Before/after comparison image (hillshade) for visual validation
+- [ ] Shape, range, determinism and talus angle tests
 
-## M4 — Mapa rico
-- [ ] Camadas de fronteiras, estradas e regiões
-- [ ] Rótulos dependentes do zoom
-- [ ] Barra de escala (`km_per_pixel`)
-- [ ] Busca de lugares por nome
-- [ ] Publicação no GitHub Pages
+## M2 — Hydrology bridge
+- [ ] 16-bit PNG/RAW export + `export.json`, with optional cropping
+- [ ] Import of terrain, masks and flow accumulation back in meters
+- [ ] `hydro diff` between the terrain sent and the terrain received
+- [ ] Guide for at least one external tool (Gaea or Wilbur) in `docs/guides/`
+- [ ] (Optional) vectorize rivers into GeoJSON
 
-## Ideias futuras
-- Erosão hidráulica leve para ravinas
-- Máscara de biomas pintável
-- Estilos de mapa alternativos (pergaminho, topográfico, satélite)
-- Editor de features no próprio viewer
-- Integração com o vault do Obsidian (popups com links para as notas)
-- Migração das partes pesadas para Rust/GPU, se o desempenho exigir
+## M3 — Desktop application (shell)
+- [ ] ADR for the interface framework (plain JS or a framework with a build step)
+- [ ] Tauri project in `app/` calling the crates
+- [ ] Interface localization: `en-US` by default, `pt-BR` as the second locale
+- [ ] Open and create projects
+- [ ] Viewing raster (shaded relief, masks) and vector layers, with zoom and pan
+- [ ] Inspection tools: elevation under the cursor, elevation profile, distance, area, hypsometry
+- [ ] Running tools in the background with progress and cancellation
+- [ ] Stale-layer indication
+
+## M4 — Entities (codex)
+- [ ] Entity type schemas in the core (place, character, faction, culture, religion…)
+- [ ] Reading and writing Markdown entities with frontmatter, byte-exact round trip
+- [ ] Typed relations and validation (broken links, duplicate IDs)
+- [ ] Rebuildable SQLite index with text search and inverse relations
+- [ ] Detection of changes made outside the program
+- [ ] Entity editor in the application
+- [ ] Entities with a location shown on the map
+- [ ] Zoom generalization with `min_scale`
+- [ ] Visibility field and filters
+
+## M5 — Chronicle
+- [ ] Internal time scale in seconds, configurable day length, dates with precision (from `hour` and `day_part` to `era`)
+- [ ] Custom calendars in TOML, several per world
+- [ ] Events linked to places and entities
+- [ ] Timeline in the application with filters by region, entity and era
+- [ ] Validity intervals on entities and relations
+
+## M6 — Political geography
+- [ ] Territorial units (stable polygons) and editing in the application
+- [ ] Control history per unit and borders derived by date
+- [ ] Events that transfer units
+- [ ] Exception geometries (disputed zones, vague territories)
+- [ ] Settlements with size class per period and urban footprint versions
+- [ ] Roads
+- [ ] Time slider on the map
+- [ ] Subdividing units with versioning of the division
+
+## M7 — Tectonics and spherical grid
+- [ ] `equirectangular` grid implementation
+- [ ] User-drawn plates with crust type, age and motion (Euler pole)
+- [ ] Boundary classification (convergent, divergent, transform) and relative velocities
+- [ ] Orogeny masks with type, ridge orientation and age, consumable by orography
+- [ ] Export of projected flat crops for hydrology
+- [ ] Bathymetry: shelf, slope, ridges and trenches
+
+## M8 — Climate
+- [ ] Temperature by latitude and elevation
+- [ ] Prevailing winds and orographic precipitation with rain shadow
+- [ ] Simplified ocean currents
+- [ ] Köppen classification and biome mask
+
+## Future ideas
+- Full tectonic simulation as an optional mode
+- Lithology and rock resistance feeding erosion
+- High-resolution detail areas (down to the building level), with tiled rasters if needed
+- Variable sea level (ice ages)
+- Name and text generators driven by user definitions (ADR-0009)
+- Relation graph in the application
+- Read-only static site export, filtered by visibility
+- `.zip` world packages
+- Git integration in the application (save version, sync)
+- GeoTIFF export for QGIS
+- Obsidian integration

@@ -1,118 +1,301 @@
-# Arquitetura
+# Architecture
 
-## Princípios
+This document describes the core, the data contracts and the code organization. The concepts it implements are defined in [`concepts/`](concepts/), and the decisions behind it are in [`adr/`](adr/).
 
-- **Etapas desacopladas.** Cada etapa lê arquivos e escreve arquivos. Nenhuma depende do estado em memória de outra.
-- **Bom o suficiente.** Montanhas convincentes à distância de um mapa, não simulação geológica.
-- **Não reinventar a hidrologia.** Rios e bacias vêm de ferramentas externas.
-- **Determinismo.** Toda geração procedural recebe uma `seed`, e a mesma entrada gera a mesma saída.
-- **Parâmetros em arquivo.** As configurações ficam num arquivo TOML por projeto/mundo, não espalhadas no código.
+## Principles
 
-## Formatos de dados
+- **A world is a folder.** All the state of a world lives in open files inside a project folder. The program is never the only way to read the data.
+- **Decoupled tools.** Each tool depends only on the core and talks to the others exclusively through layers and entities stored in the project.
+- **Versioned contracts.** The manifest, layer metadata and entities carry a `schema_version`. Format changes come with an explicit migration.
+- **Space and time as pillars.** Anything that exists in the world can have a location and a validity interval.
+- **Determinism.** The same input, parameters and `seed` produce the same output, bit for bit.
+- **Parameters in files.** Settings live in `world.toml`, not in code.
+- **Clean diffs.** Text files are written deterministically (sorted keys, fixed formatting), so git and sync tools show only what changed.
 
-| Dado | Formato | Observações |
-|---|---|---|
-| Heightmap de entrada | PNG em tons de cinza, 8 ou 16 bits | Preto = nível mais baixo, branco = mais alto |
-| Heightmap interno | `numpy.float32`, normalizado em 0–1 | Salvo como `.npy` ou PNG de 16 bits |
-| Máscara de montanhas | PNG em tons de cinza (opcional) | Se ausente, é derivada da altitude do heightmap |
-| Hidrologia | PNG/máscara ou vetor (GeoJSON) | Exportado do software externo |
-| Camadas renderizadas | PNG RGB/RGBA | hillshade, cores, rios |
-| Tiles | `{z}/{x}/{y}.png`, 256×256 | Pirâmide padrão XYZ |
-| Elementos do mapa | GeoJSON | Coordenadas em pixels da imagem base, não lat/lon |
-| Configuração | TOML | `world.toml` por mundo |
+## Code organization
 
-### Sistema de coordenadas
-
-O mundo é plano e não usa projeção geográfica. As coordenadas são **pixels da imagem base em resolução máxima**, com origem no canto superior esquerdo. O Leaflet usa `CRS.Simple`, e o GeoJSON segue o mesmo sistema para que nomes e marcadores fiquem alinhados com o terreno.
-
-Uma escala opcional em `world.toml` (ex.: `km_per_pixel`) permite mostrar distâncias e uma barra de escala.
-
-## Etapa 1: terrain
-
-Entrada: heightmap rudimentar. Saída: heightmap detalhado.
-
-1. **Carregar e normalizar** o heightmap para float32 entre 0 e 1.
-2. **Aumentar a resolução** (interpolação bicúbica) até a resolução alvo.
-3. **Calcular a máscara de montanhas**: usar a máscara do usuário ou derivá-la de um limiar de altitude, com transição suave (smoothstep) para evitar bordas duras.
-4. **Gerar o ruído ridged multifractal**: várias oitavas de `1 - |noise|`, com ganho que reduz as oitavas altas nas regiões baixas. É isso que forma as cristas e os cumes.
-5. **Combinar**: `h = base + mascara * amplitude * ridged`.
-6. **Aplicar a erosão térmica**: N iterações em que o material escorre para vizinhos quando a inclinação passa do ângulo de repouso (talus). Isso suaviza encostas impossíveis.
-7. **Fazer a erosão hidráulica leve (opcional)**: poucas partículas, só para marcar ravinas. Não é a hidrologia do mundo.
-8. **Normalizar e salvar** em PNG de 16 bits.
-
-As etapas 4, 6 e 7 são as mais pesadas e devem usar `numba.njit`.
-
-### Parâmetros principais (`[terrain]` em `world.toml`)
-
-```toml
-[terrain]
-seed = 42
-target_size = 4096          # lado da imagem final em pixels
-mountain_threshold = 0.55   # altitude a partir da qual vira montanha (se não houver máscara)
-ridge_octaves = 8
-ridge_amplitude = 0.35
-ridge_frequency = 4.0
-thermal_iterations = 50
-talus_angle = 0.008         # diferença máxima de altura entre vizinhos
-hydraulic_droplets = 0      # 0 desliga a erosão hidráulica leve
+```
+jordsmidr/
+├── Cargo.toml                  # workspace
+├── crates/
+│   ├── jordsmidr-core/         # project, space, time, entities, provenance
+│   ├── jordsmidr-orography/    # terrain relief
+│   ├── jordsmidr-hydrobridge/  # export/import for external hydrology tools
+│   ├── jordsmidr-tectonics/    # (future) plates and orogenies
+│   ├── jordsmidr-climate/      # (future) climate and biomes
+│   └── jordsmidr-cli/          # `jordsmidr` binary
+├── app/                        # Tauri application
+│   ├── src-tauri/              # Rust side: commands that call the crates
+│   └── ui/                     # interface (HTML/CSS/JS)
+├── lab/                        # Python lab (outside the product)
+├── examples/                   # sample worlds and heightmaps
+└── docs/
 ```
 
-## Etapa 2: hidrologia (externa)
+### Dependency rules
 
-O heightmap da etapa 1 é exportado em PNG de 16 bits e importado num software especializado (Gaea, Wilbur, World Machine). Os rios e lagos voltam como máscara PNG alinhada ao heightmap ou como linhas vetoriais.
+```
+            jordsmidr-core
+           ▲      ▲       ▲
+           │      │       │
+   orography  hydrobridge  tectonics  …   (tools)
+           ▲      ▲       ▲
+           └──────┼───────┘
+              cli / app                    (composition)
+```
 
-O Jordsmidr só **importa e renderiza** esse resultado. Pode ser útil um utilitário para vetorizar uma máscara de rios em GeoJSON.
+- Tools depend on `jordsmidr-core` and on external crates. **Never** on each other.
+- `jordsmidr-cli` and `app/src-tauri` are the only layers that know about several tools and compose them.
+- `lab/` is nobody's dependency. It reads and writes the same file formats, but the product does not depend on it.
 
-## Etapa 3: render
+### Internal structure of a tool
 
-Camadas geradas a partir do heightmap final:
+Each tool crate separates:
+1. **Pure algorithm**: functions over in-memory arrays and structures, with no I/O. This is where the shape, range and determinism tests live.
+2. **Project adapter**: reads the input layers, calls the algorithm, writes the output layers with metadata and provenance.
+3. **Parameters**: a `serde` struct matching the tool's section in `world.toml`, with documented defaults.
 
-- **Hillshade**: iluminação a partir do gradiente, com fonte de luz no noroeste (azimute 315°, altitude 45°). Opcionalmente, multidirecional para ficar mais legível.
-- **Mapa de cores**: rampa hipsométrica por altitude, opcionalmente modulada pela inclinação (rocha exposta em encostas íngremes) e por uma máscara de biomas.
-- **Água**: nível do mar e rios/lagos importados.
-- **Composição**: cores × hillshade (multiply/overlay), com água por cima.
+That way each algorithm can be used both inside a project and standalone (input file → output file).
 
-O estilo visual (paleta, intensidade do sombreamento) fica em `[render]` no `world.toml`.
+## World project
 
-## Etapa 4: tiles
+```
+my-world/
+├── world.toml                  # manifest
+├── calendars/
+│   └── <calendar>.toml
+├── layers/
+│   ├── <layer>.tif             # float32 raster
+│   ├── <layer>.geojson         # vector
+│   └── <layer>.layer.json      # metadata for each layer
+├── entities/
+│   └── <type>/<slug>.md        # one entity per file
+├── exports/                    # packages generated for external tools (not in git)
+└── .jordsmidr/                 # rebuildable cache and index (not in git)
+    └── index.sqlite
+```
 
-- A imagem composta em resolução máxima é o nível de zoom mais alto.
-- Cada nível abaixo reduz a resolução pela metade até a imagem inteira caber em um tile de 256×256.
-- Saída em `output/<mundo>/tiles/{z}/{x}/{y}.png`.
-- Alternativa: `gdal2tiles.py --profile=raster`.
+### Manifest (`world.toml`)
 
-## Etapa 5: viewer
+```toml
+schema_version = 1
+name = "My World"
+seed = 42
 
-Site estático, sem backend:
+[grid]
+kind = "flat"            # "flat" or "equirectangular"
+width = 4096             # cells
+height = 4096
+cell_size_m = 250.0      # "flat" only
+# planet_radius_m = 6.371e6   # "equirectangular" only
 
-- Leaflet com `CRS.Simple` e `L.tileLayer` apontando para os tiles.
-- Uma camada GeoJSON por tipo: cidades, fronteiras, estradas, regiões, pontos de interesse.
-- Popups com nome e descrição, e futuramente links para notas de worldbuilding.
-- Controle de camadas para ligar e desligar cada grupo.
-- Rótulos que aparecem conforme o zoom (cidades pequenas só em zoom alto).
-- Pode ser publicado no GitHub Pages.
+[[detail_areas]]         # optional, zero or more
+id = "kell-city"
+origin_m = [512000.0, 230000.0]   # bottom-left corner, in world coordinates
+width = 4000
+height = 3000
+cell_size_m = 2.0
 
-### Esquema mínimo de uma feature
+[elevation]
+sea_level_m = 0.0
+
+[time]
+seconds_per_day = 86400  # length of a day in the world
+default_calendar = "reckoning-of-kings"
+
+[tools.orography]
+# tool parameters (see docs/modules/orography.md)
+```
+
+## Pillar 1: space
+
+### Grid
+
+The core defines an **abstract grid** that converts between world coordinates and cells and knows how to compute distances and areas. There are two implementations:
+
+| Kind | World coordinates | Use |
+|---|---|---|
+| `flat` | meters (x east, y north, origin at the bottom-left corner, as in QGIS) | regional worlds; implemented first |
+| `equirectangular` | longitude/latitude in degrees | whole planets; implemented together with tectonics |
+
+Raster rows start at the top (north). That inversion relative to the y axis is hidden inside the grid: tools and entities only deal with world coordinates.
+
+### Resolution: base grid and detail areas
+
+The world can be precise down to the building level, but that works differently for each kind of data:
+
+- **Vectors and entities** use `f64` world coordinates, with no grid. A house can be a point or polygon with centimeter precision anywhere.
+- **Rasters** cannot have that resolution across the whole world (a 4,000 km continent at 10 m per cell would need hundreds of GB per layer). So a project has:
+  - a **base grid**, covering the whole world at a moderate resolution;
+  - zero or more **detail areas**, higher-resolution rectangles (for example, a city at 2 m per cell), declared in the manifest.
+
+Everything lives in the **same project** and the same coordinate system. Each raster layer declares which grid it belongs to (`"grid": "base"` or the detail area's `id`). Tools work on one grid at a time.
+
+### Zoom generalization
+
+The viewer abstracts the world according to zoom, as any map does:
+- each entity has a **minimum scale** (`min_scale`) from which it appears: a kingdom at any zoom, a city from a certain level, a house only up close;
+- a city appears as a point when zoomed out, and as districts and buildings when zoomed in;
+- rasters automatically use the base grid or a detail area, depending on zoom.
+
+External hydrology tools work on a plane. In a spherical world, export always produces projected flat crops.
+
+### Raster layers
+
+- Format: single-band **float32 TIFF**, read and written with the `tiff` crate.
+- Elevations and depths in **meters**, signed (negative bathymetry).
+- Masks in float32 from 0 to 1. Categorical layers as integers with a class table in the metadata.
+- `nodata` declared in the metadata when applicable.
+
+### Vector layers
+
+- Format: **GeoJSON**, with coordinates in the grid's world coordinate system (meters or degrees), never pixels. That way vector layers survive resolution changes.
+
+### Layer metadata (`<layer>.layer.json`)
 
 ```json
 {
-  "type": "Feature",
-  "geometry": { "type": "Point", "coordinates": [2048, 1536] },
-  "properties": {
-    "name": "Nome da cidade",
-    "kind": "city",
-    "min_zoom": 2,
-    "description": "Texto curto exibido no popup."
+  "schema_version": 1,
+  "name": "orography",
+  "kind": "height",
+  "dtype": "float32",
+  "unit": "m",
+  "nodata": null,
+  "grid": "base",
+  "provenance": {
+    "tool": "jordsmidr-orography",
+    "tool_version": "0.1.0",
+    "seed": 42,
+    "params": { "ridge_octaves": 8 },
+    "inputs": [
+      { "layer": "sketch", "sha256": "…" },
+      { "layer": "mountain_mask", "sha256": "…" }
+    ]
   }
 }
 ```
 
-## Interface de linha de comando (planejada)
+`kind` can be `height`, `mask`, `scalar`, `categorical` or `vector`. The origin can be a tool, manual painting (`"tool": "manual"`) or an import (`"tool": "import"`, naming the external tool).
+
+Provenance makes it possible to detect **stale** layers: if an input's hash no longer matches the current layer, the output probably needs to be regenerated. This is **only a warning** (in `status` and in the interface): nothing is blocked or regenerated automatically, and tools always run on the current inputs, working normally even with stale layers.
+
+## Pillar 2: time
+
+### Internal scale
+
+All dates are stored on a single scale: **integer seconds (`i64`) since the world epoch**, which can be negative. The epoch is an arbitrary point chosen by the user. An `i64` in seconds covers hundreds of billions of years.
+
+The length of a day is configurable (`seconds_per_day` in the manifest), since a fantasy world may have a day other than 24 hours.
+
+Historical dates are often imprecise, so a date also stores its precision:
+
+```toml
+date = { t = 9467280000, precision = "year" }     # "around the year 300"
+```
+
+Precisions: `hour`, `day_part` (quarter-day blocks: night, morning, afternoon, evening), `day`, `month`, `year`, `decade`, `century`, `era`, `unknown`.
+
+Validity intervals (`valid_from`, `valid_to`) use the same format, and either end can be open.
+
+### Calendars
+
+A world can have **several simultaneous calendars**. Each one is a conversion to and from the internal scale, defined in `calendars/<name>.toml`: days per week, months and their lengths, leap year rule, eras and the point on the internal scale that corresponds to the start of the calendar. The interface shows any date in any calendar.
+
+## Pillar 3: entities
+
+### Entity file
+
+Each entity is a **Markdown file with frontmatter**, one file per entity, in `entities/<type>/<slug>.md`:
+
+```markdown
+---
+schema_version: 1
+id: 6f1c2a9e-3b7d-4c1e-9a52-8d0f4e7b1c33
+type: character
+name: Halvard Ironside
+visibility: public          # public | gm | private
+valid_from: { t: 8485344000, precision: year }
+valid_to:   { t: 10500192000, precision: year }
+location: { entity: 1a7e… }    # or world coordinates
+min_scale: 4                   # zoom level from which it appears
+relations:
+  - { type: member_of, target: 0b44…, valid_from: { t: 9521280000, precision: year } }
+  - { type: born_in,   target: 1a7e… }
+---
+
+Free text written by the author.
+```
+
+- **`id` is the identity**: a stable UUID. All links use the `id`, so renaming the file or the entity breaks nothing.
+- **Relations** are stored on the source entity and can have a validity interval. Inverse relations are derived by the index, not duplicated in files.
+- **`visibility`** allows exporting versions for players without the game master's content.
+- **Entity types** and their fields are defined by schemas in the core, with free extra fields for the user.
+
+This example predates the conceptual model in [`concepts/01-world-entity-identity.md`](concepts/01-world-entity-identity.md) (name lists, temporal properties, aliases, spaces) and will be revised once the core concepts are complete.
+
+### Political geography
+
+Borders are not drawn per kingdom and per date. They are **derived** (ADR-0011):
+
+1. **Territorial units**: the author divides the map once into small, stable units (provinces, counties, valleys), stored as polygons.
+2. **Control history**: each unit has a list of "who controls it, from when to when".
+3. **Derived borders**: a polity's border on a given date is the union of the units it controls on that date.
+4. **Events**: an event (a treaty, a conquest) can record unit transfers, so political history grows out of events.
+5. **Exceptions**: disputed zones, nomadic territories and vague frontiers can have hand-drawn geometry with a validity interval.
+
+Settlements are entities with a founding and an abandonment, a **size class** that varies by period and, optionally, **versions of the urban footprint** drawn at key moments. Between two versions the most recent one applies, with no interpolation.
+
+The author records only what matters to them. Periods without information stay blank. The details are left to the political geography milestone.
+
+### Index
+
+`.jordsmidr/index.sqlite` is a **cache rebuildable** from the files: text search, inverse relations, queries by region and by time interval. It is never the source of truth and stays out of git. If deleted, it is recreated.
+
+## Sharing
+
+The sharing model is **folder sync and git**. Real-time collaboration is out of scope. For this to work well:
+- one file per entity, never huge files;
+- stable IDs;
+- deterministic text writing;
+- cache and exports out of version control;
+- large rasters in Git LFS when the world lives in a repository.
+
+Planned ways to share: synced folder, git repository, `.zip` world package and read-only publishing (static site filtered by visibility).
+
+## Application (Tauri)
+
+- In Tauri, the window is drawn with HTML, CSS and JavaScript by a component of the operating system itself. The application runs offline, with no browser and no server. This allows using existing libraries for maps (MapLibre, Leaflet), timelines and graphs.
+- The Rust side (`app/src-tauri`) exposes commands that call the crates directly, with no helper process.
+- The interface shows the map (raster and vector layers), the timeline, the entity editor and the relation graph.
+- Heavy operations (generating terrain, for example) run in the background with progress and cancellation.
+- The interface language is `en-US` by default, with `pt-BR` as the second locale.
+- The interface framework (plain JS or a framework with a build step, such as Svelte or React) will be decided in the application milestone and recorded in an ADR.
+
+## CLI
+
+Every tool is reachable from the command line, which allows automation and testing without the interface:
 
 ```bash
-jordsmidr terrain  world.toml          # etapa 1
-jordsmidr render   world.toml          # etapa 3
-jordsmidr tiles    world.toml          # etapa 4
-jordsmidr build    world.toml          # 1 → 3 → 4
-jordsmidr serve    world.toml          # servidor local para o viewer
+jordsmidr new <folder>                     # create a project
+jordsmidr layer import <file> --as sketch
+jordsmidr orography run                    # generate the terrain layer
+jordsmidr hydro export --tool gaea
+jordsmidr hydro import <file> --as rivers
+jordsmidr status                           # stale layers, validation
+jordsmidr index rebuild
 ```
+
+## Python lab (`lab/`)
+
+- Notebooks and scripts for prototyping and tuning algorithms (noise, erosion, tectonics) with fast iteration.
+- Reads and writes the same formats (float32 TIFF + `.layer.json`), so prototype output can be compared with the Rust crate's.
+- An algorithm validated in the lab is ported to Rust with the same parameter names.
+- May use numpy, numba, scipy and anything useful. Nothing in the product depends on it.
+
+## Testing
+
+- **Unit** (`cargo test`): every generation function has shape, value range and determinism tests with the same seed.
+- **Contract**: each tool reads and writes layers that are valid according to the schema.
+- **Integration**: a minimal pipeline on a small project in `examples/`.
+- **Round trip**: reading and writing entities and manifests without changing bytes.
+- CI on GitHub Actions: `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`.

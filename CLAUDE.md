@@ -1,33 +1,49 @@
 # CLAUDE.md
 
-Instruções para agentes de IA (Claude Code, Codex etc.) que trabalham neste repositório.
+Instructions for AI agents (Claude Code, Codex, etc.) working in this repository.
 
-## Contexto
+## Context
 
-Jordsmidr transforma um heightmap rudimentar num mundo de fantasia navegável na web. Leia `README.md` e `docs/ARCHITECTURE.md` antes de mudanças estruturais. O plano de trabalho está em `docs/ROADMAP.md`.
+Jordsmidr is a tool suite for creating and managing fantasy worlds: physical geography, political geography, history and entities (characters, factions, cultures…), all anchored in space and time. Read `README.md`, `docs/concepts/` and `docs/ARCHITECTURE.md` before structural changes. Decisions live in `docs/adr/` and the work plan in `docs/ROADMAP.md`.
 
-## Idioma
+## Language
 
-- Converse com o usuário em **português**.
-- Documentação em português.
-- Código, nomes de variáveis, funções e mensagens de commit em **inglês**.
+- The project's primary language is **American English**. **All** documentation, code, identifiers, comments and commit messages are written in American English.
+- **Brazilian Portuguese** is the secondary language of the product: it is the second interface locale, after `en-US`. No documentation is written in Portuguese.
+- Talk to the user in **Brazilian Portuguese** (their native language), but write everything that goes into the repository in English.
 
-## Regras do projeto
+## Stack
 
-- **Etapas desacopladas**: terrain, render, tiles e viewer se comunicam só por arquivos.
-- **Não implementar hidrologia completa.** Rios vêm de ferramentas externas; aqui só se importam e renderizam.
-- **Realismo suficiente, não extremo.** Prefira soluções simples e rápidas.
-- **Determinismo**: todo processo aleatório recebe `seed`.
-- **Parâmetros no `world.toml`**, não fixos no código.
-- Laços pesados sobre arrays usam `numba.njit`. O resto fica em numpy vetorizado.
-- Heightmaps internos em `float32` normalizados entre 0 e 1. Exportação em PNG de 16 bits.
-- Coordenadas do viewer e do GeoJSON = pixels da imagem base (Leaflet `CRS.Simple`).
-- O viewer é estático (HTML/JS puro, sem build step), publicável no GitHub Pages.
-- Não versionar `output/` nem arquivos gerados grandes.
+- **Rust** (Cargo workspace in `crates/`) for the core, the tools and the CLI.
+- **Tauri** (`app/`) for the desktop application.
+- **Python** only in `lab/`, for prototyping algorithms. Nothing outside `lab/` depends on Python.
 
-## Fluxo de trabalho
+## Project rules
 
-- Trabalhe um marco do roadmap por vez e marque as caixas concluídas em `docs/ROADMAP.md`.
-- Ao adicionar um algoritmo, documente os parâmetros em `docs/ARCHITECTURE.md`.
-- Toda função de geração deve ter um teste mínimo com `pytest` (formato, faixa de valores, determinismo com a mesma seed).
-- Para mudanças visuais, gere uma imagem de comparação em `output/` e mostre ao usuário.
+- **Decoupled tools**: each tool crate depends only on `jordsmidr-core`, never on another tool. Only the CLI and the app compose tools.
+- **Communication through files**: tools exchange data only through layers and entities stored in the project.
+- **Algorithm separate from I/O**: the algorithm is a pure function; the project adapter handles reading, writing and provenance.
+- **Do not implement full hydrology.** Rivers come from external tools; here they are only exported, imported and managed.
+- **Realistic enough, not extreme.** Prefer simple, fast solutions.
+- **Determinism**: every random process takes a `seed`, derived from the world seed and the tool name.
+- **Parameters in `world.toml`**, not hard-coded, with documented defaults.
+- **Elevations in meters, float32, signed.** Internal rasters are float32 TIFF + `.layer.json`. 16-bit PNG/RAW only for export.
+- **World coordinates** (meters on the flat grid, degrees on the spherical one) in vectors and entities, never pixels. On the flat grid: x points east, y points north, origin at the bottom-left corner.
+- **Entities**: one Markdown file per entity, identified by a stable UUID. The files are the source of truth; the SQLite index is a cache.
+- **Dates** on the internal scale (seconds since the world epoch) with a precision. Calendars are conversions.
+- **Stale layers only produce warnings**: never block or automatically redo anything.
+- **Permissive authoring** (ADR-0014): never refuse an edit because content is incomplete or inconsistent. Only structural guarantees are enforced; every other rule is a check that reports issues. Computations must handle missing, contradictory and unresolved inputs.
+- **Calm interface** (ADR-0015): no notifications, pop-ups, toasts, sounds or alarming counters. Issues are shown in context and in a panel the user opens; only data at risk is reported proactively, once, without blocking.
+- **Deterministic writing** of text files (sorted keys, fixed formatting).
+- **Versioned schemas**: a format change requires a new `schema_version` and a migration.
+- Do not commit `output/`, `exports/`, `.jordsmidr/`, `target/` or large generated files.
+
+## Workflow
+
+- Work on one roadmap milestone at a time and check off completed items in `docs/ROADMAP.md`.
+- New concepts are defined in `docs/concepts/` (and added to the glossary) before they are implemented.
+- New structural decisions become an ADR in `docs/adr/` (and are added to the index in `docs/adr/README.md`).
+- When adding or changing a tool, document its inputs, outputs and parameters in `docs/modules/<tool>.md`.
+- Every generation function has tests with `cargo test`: shape, value range and determinism with the same seed.
+- Before finishing: `cargo fmt`, `cargo clippy -- -D warnings` and `cargo test` with no errors.
+- For visual changes, generate a comparison image in `output/` and show it to the user.
