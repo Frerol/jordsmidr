@@ -67,11 +67,13 @@ Terms defined so far. Each one points to the document that defines it.
 | User type | A type created by the author that extends a base type | 01 |
 | Facet | A set of properties that a type adds to the common base | 01 |
 | Name | A designation of an entity, with period, culture and kind | 01 |
+| Primary name | The name shown when no date or culture in focus selects another | 01 |
 | Existence | The interval during which an entity exists in the world | 01 |
 | Temporal property | A property whose value changes over time, as a list of values with intervals | 01 |
 | Lineage | Relations of historical continuity between entities: succession, split, merger | 01 |
 | Alias | The identifier of an entity absorbed when merging duplicates, which keeps resolving to the surviving entity | 01 |
 | Broken reference | A reference to a deleted or nonexistent entity | 01 |
+| Trash | Where deleted entities go, restorable; references to them become broken references | 01 |
 | Stub | An entity created with only a name and type, so it can be referenced before it is written | 01 |
 | Geometry | Optional facet with the shape an entity occupies: point, line, area or multi-part | 02 |
 | Derived presence | An area computed from an entity's relations, for entities without their own geometry | 02 |
@@ -82,7 +84,7 @@ Terms defined so far. Each one points to the document that defines it.
 | Patch | A layer covering part of another layer, storing a difference, with a validity interval | 02 |
 | Effective layer | A layer plus the patches valid on a given date | 02 |
 | Physics mode | Whether the laws of physics apply in a space: `physical` (default) or `free` | 02 |
-| Free space | A space where physical checks are silent, physical tools are not offered and astronomy is optional (astral plane, fae realm, disc world) | 02 |
+| Free space | A space where physical checks are silent, physical tools are not offered by default (they can still be run) and astronomy is optional (astral plane, fae realm, disc world) | 02 |
 | Flat grid | A regional map of a world in meters; it says nothing about the world's shape | 02 |
 | Stacked space | A space declared below a host space, sharing its grid; an underground level | 02 |
 | Host space | The space a stacked space lies below, from which it inherits grid, body, astronomy and time flow | 02 |
@@ -93,6 +95,8 @@ Terms defined so far. Each one points to the document that defines it.
 | Layer set | An ordered group of layers of the same kind handled as one, such as the climate months | 02 |
 | Date | A point in time as written by the author (calendar, fields, precision), with a computed uncertainty interval | 03 |
 | Time interval | A start and an end date, either of which can be open | 03 |
+| Epoch | The author-chosen moment that is zero on the internal time scale | 03 |
+| Absolute units | The lengths of the absolute day and year; constants that follow the main space's reference astronomy by default | 03 |
 | Absolute time | World-level time scale that governs every space; the supreme reference on which every event is placed | 03 |
 | Main space | The space whose reference astronomy provides the default absolute units | 03 |
 | Reference astronomy | The canonical day and year lengths of a space; the main space's provides the default absolute units | 03 |
@@ -110,7 +114,7 @@ Terms defined so far. Each one points to the document that defines it.
 | Present | The current moment of a narrative, or the world's default, used by views | 03 |
 | Permissive authoring | The principle that nothing blocks editing; rules are either structural guarantees or content checks that warn | README |
 | Structural guarantee | A rule the system ensures by itself, which never fails because of an author's action | README |
-| Content check | A rule that only produces a warning in the issues panel | README |
+| Content check | A rule that only reports an issue to review, never blocking | README |
 | Unresolved value | A value that cannot be computed (an anchor cycle, for example), shown as such while everything else keeps working | README |
 | Relation | A typed fact linking a source and a target entity, with optional interval, attributes and note, and its own identifier | 04 |
 | Relation type | Definition of a relation's allowed source and target, cardinality, symmetry, display names and temporality | 04 |
@@ -138,6 +142,7 @@ Terms defined so far. Each one points to the document that defines it.
 | Importer | A tool that converts data from another program into entities and layers, keeping external identifiers | 06 |
 | External identifier | The identifier of an imported item in its source program, used to update instead of duplicate on re-import | 06 |
 | Migration | An offered, backed-up, deterministic conversion of a project to a newer schema version | 06 |
+| Data at risk | Unreadable files, git conflicts and pending migrations: the only issues reported proactively, once | 06 |
 | Work in progress | Stubs, drafts and stale data: normal states listed apart from issues | 06 |
 | Accepted issue | An issue the author marked as intentional, hidden from the default view | 06 |
 | Far-reaching value | A value whose change affects the whole world (absolute units, epoch, calendar definitions, grid size); edits explain their consequences in place | 06 |

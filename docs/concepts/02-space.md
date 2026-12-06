@@ -124,14 +124,14 @@ A **passage** is an entity of base type `passage` that connects two locations, u
 
 ## 11. Layer roles and bindings
 
-A layer can fill a **role**: the meaning tools rely on, such as `terrain`, `mountain_mask`, `ridge_orientation`, `crust_type`, `river_mask`, `flow_accumulation`, `insolation`, `temperature`, `biome`, `cave_floor`, `cave_ceiling`, `cave_mask`.
+A layer can fill a **role**: the meaning tools rely on, such as `terrain_sketch`, `terrain`, `mountain_mask`, `ridge_orientation`, `crust_type`, `river_mask`, `lake_mask`, `flow_accumulation`, `insolation`, `temperature`, `biome`, `cave_floor_sketch`, `cave_floor`, `cave_ceiling`, `cave_mask`, `cave_height`.
 
 - Each space has **role bindings**: which layer fills each role ("the terrain of this space is `wilbur_eroded`"). Tools ask for roles; switching the active terrain is changing a binding, not renaming files.
 - Each role declares the layer kind it expects. Binding a layer of another kind produces a note.
 - Authors can create their own roles; tools only know the built-in ones.
 - Changing a binding is a **far-reaching value** (topic 1.6, section 8).
-- A tool that produces a layer for an unbound role binds it; for a bound role, it only offers the switch.
-- Provenance and staleness refer to the layers actually read, not to roles.
+- Running a tool again on its own output replaces that layer (patches keep applying); producing a different layer for a bound role only offers the switch; a tool producing a layer for an unbound role binds it (ADR-0020).
+- Provenance records the role and the concrete layer read. An output is stale when an input changed or its role now points to another layer.
 - Bindings may later gain validity intervals (paleogeography).
 
 ## 12. Layer kinds
@@ -154,7 +154,7 @@ A layer can fill a **role**: the meaning tools rely on, such as `terrain`, `moun
 To be revised at the end of the core topics:
 - Location model with explicit/reference kinds and precision.
 - Geometry facet with versions over time and a source (drawn, derived, derived-then-edited, none).
-- Layer metadata gains an optional validity interval and a `patch` kind with a target layer and an order.
+- Layer metadata gains an optional validity interval and optional patch metadata (target layer, order, mask), applicable to layers of any kind; a patch is not a layer kind.
 - Sea level becomes a temporal property of the space instead of a single value in `world.toml`.
 - Effective-layer computation in the core; `date` parameter on tools and exports.
 - Physics mode per space; latitude of the map center for flat grids in physical spaces.

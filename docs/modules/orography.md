@@ -8,16 +8,19 @@ Turn a rough hand-drawn heightmap into terrain with minimally realistic mountain
 
 ## Inputs and outputs
 
-| Layer | Direction | Kind | Required |
-|---|---|---|---|
-| `sketch` | input | `height` (m) | yes |
-| `mountain_mask` | input | `mask` (0–1) | no; derived from elevation if absent |
-| `orography` | output | `height` (m) | — |
-| `mountain_mask_derived` | output | `mask` (0–1) | only when the mask was derived |
+Inputs and outputs are **roles** (topic 1.2, section 11; ADR-0020), resolved through the space's bindings. The default layer names are only what the tool writes when it creates a layer.
 
-The `sketch` usually comes from a grayscale PNG imported with `jordsmidr layer import`, which converts it to meters from a given range (for example, black = −4000 m, white = 3000 m).
+| Role | Direction | Kind | Required | Default layer written |
+|---|---|---|---|---|
+| `terrain_sketch` | input | `height` (m) | yes | — |
+| `mountain_mask` | input | `mask` (0–1) | no; derived from elevation if unbound | `mountain_mask_derived` (only when derived) |
+| `terrain` | output | `height` (m) | — | `orography` |
 
-In the future, the mountain mask may come from the tectonics tool, together with ridge orientation and the age of each orogeny. Orography does not depend on tectonics: it only reads the layer, wherever it comes from.
+Running orography again replaces its own `orography` layer (manual patches keep applying). If `terrain` is bound to another layer (an eroded terrain imported from Wilbur, for example), the new output is written and the switch is only offered (ADR-0020).
+
+The sketch usually comes from a grayscale PNG imported with `jordsmidr layer import`, which converts it to meters from a given range (for example, black = −4000 m, white = 3000 m).
+
+In the future, the mountain mask may come from the tectonics tool, together with ridge orientation and the age of each orogeny (including painted relict orogenies), which orography will use to orient ridges and soften old ranges (M7). Orography does not depend on tectonics: it only reads the layer, wherever it comes from.
 
 ## Algorithm
 
@@ -45,7 +48,7 @@ talus_angle_deg = 35.0         # angle of repose
 hydraulic_droplets = 0         # 0 disables light hydraulic erosion
 ```
 
-The seed comes from the manifest's `seed`, combined with the tool name, so different tools don't share the same random sequence.
+The seed comes from the manifest's `seed`, combined with the tool name and the space (and the grid, for detail areas), so different tools, spaces and grids don't share the same random sequence. The surface and an underground level never get correlated noise.
 
 The defaults will be tuned in the lab (`lab/`) before the Rust implementation.
 
@@ -55,12 +58,12 @@ The defaults will be tuned in the lab (`lab/`) before the Rust implementation.
 
 Orography also works on spaces stacked below a host (topic 1.2, section 9), producing the cave floor and ceiling of an underground realm.
 
-| Layer | Direction | Kind | Required |
+| Role | Direction | Kind | Required |
 |---|---|---|---|
 | `cave_floor_sketch` | input | `height` (m) | yes |
 | `cave_mask` | input | `mask` (0–1) | yes: where there is open space |
-| `cave_height` | input | `height` (m) | no; constant `cave_height_m` if absent |
-| host `terrain` | input (read-only) | `height` (m) | no; used only for the check against the surface |
+| `cave_height` | input | `height` (m) | no; constant `cave_height_m` if unbound |
+| host space's `terrain` | input (read-only) | `height` (m) | no; used only for the check against the surface |
 | `cave_floor` | output | `height` (m) | — |
 | `cave_ceiling` | output | `height` (m) | — |
 

@@ -21,10 +21,14 @@ Rules:
 
 Layers already record provenance in their metadata (ARCHITECTURE.md).
 
+**Exception: cheap computed values.** Values that are cheap to compute from other data (a planet's gravity, an orbital period) are not persisted at all, so they carry no provenance: files keep only their inputs and the author's overrides (topic 1.7, ADR-0018). Provenance applies to persisted data, such as layers and derived geometries.
+
 ## 2. Manual edits on generated data
 
 ### Layers
 **Generated layers are never edited in place.** Every manual edit on a generated layer goes to a **manual patch** (the patch concept from topic 1.2, storing a difference). When the tool runs again, the layer is replaced and the patch keeps applying on top. Manual touch-ups survive regeneration with no questions asked.
+
+How tool outputs relate to layer roles (replacing a tool's own output, offering a switch when a different layer is produced for a bound role, updating a re-imported layer) is defined in topic 1.2, section 11, and ADR-0020. Locked layers are never replaced.
 
 ### Entities and geometries
 A generated, imported or derived element that the author edits is marked as **edited**. When regenerating, re-deriving or re-importing, the system never silently overwrites it: for each edited element, it asks whether to keep the edit, replace it, or show the difference to decide.
@@ -88,7 +92,8 @@ The system marks certain values as **far-reaching**, because changing them affec
 - the main space's reference astronomy and the absolute units (topic 1.3), including the inputs of a linked celestial body that feed them (topic 1.7);
 - the world epoch;
 - the definition of a calendar (changing it changes the absolute moment of every date written in it);
-- the dimensions and cell size of a grid.
+- the dimensions and cell size of a grid;
+- the layer bound to a role (topic 1.2, section 11; ADR-0020), since everything that reads the role depends on it.
 
 When the author edits an **unlocked** far-reaching value, the field shows an in-context explanation of the consequences ("this changes the length of the absolute day; dates in 3 calendars will move"), with a shortcut to lock it. No dialog, no confirmation, no notification.
 

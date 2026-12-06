@@ -41,7 +41,7 @@ The author chooses the level when applying. The simple level can be upgraded to 
 - **Earth**, the **default for new worlds**: a new world starts with Earth's simple level, which the author can change or replace at any time.
 - **Real bodies and systems**, from published data: Mars and a few well-studied exoplanets (such as Proxima Centauri b or TRAPPIST-1 e). Values that are not measured (the rotation of most exoplanets, for example) are filled with stated assumptions and marked as **estimated**.
 - **Earth in other epochs**, where the data allows (a shorter day in the deep past, for example).
-- **Original archetypes** that show what each parameter does: a tidally locked world around a red dwarf, a fast-spinning world, a high-obliquity world with extreme seasons, a world with two moons, a long-year world whose seasons last a generation.
+- **Original archetypes** that show what each parameter does: a tidally locked world around a red dwarf (which has no solar day, so applying it to the main space detaches the absolute units and keeps their current values; topic 1.3), a fast-spinning world, a high-obliquity world with extreme seasons, a world with two moons, a long-year world whose seasons last a generation.
 
 Built-in presets never reproduce worlds from other authors' works or franchises. Fictional presets are original archetypes only.
 

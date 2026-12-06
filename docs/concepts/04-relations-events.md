@@ -5,7 +5,7 @@
 
 Relations are stored on their source entity, can have a validity interval, and their inverses are computed by the index (ADR-0003). This topic defines what a relation is, what an event is, and how they connect.
 
-All rules below follow the [permissive authoring](README.md#permissive-authoring) principle: unless marked as a structural guarantee, they are checks that produce warnings and never block editing.
+All rules below follow the [permissive authoring](README.md#permissive-authoring) principle: unless marked as a structural guarantee, they are checks that report issues to review (ADR-0015) and never block editing.
 
 ## 1. Relations
 
@@ -36,7 +36,7 @@ A relation can be created with the generic type **`related_to`** and given a pre
 
 Base types include those introduced so far: lineage (`succeeds`, `split_from`, `formed_from`, `absorbed`), administrative membership, location by reference, event participation, territorial control, ordering (section 6) and causality (section 7).
 
-**Checks:** source/target types and cardinality violations produce warnings.
+**Checks:** source/target types and cardinality violations are reported as issues.
 
 ## 3. Situations with several participants
 
@@ -60,7 +60,7 @@ Birth, death, founding and destruction are already the bounds of entities' exist
 - Events can have **sub-events** ("part of" relation), to any depth: a war made of campaigns, made of battles and sieges.
 - A parent event's interval can be **computed** from its sub-events when the author does not state one.
 
-**Checks:** a sub-event outside its parent's interval produces a warning.
+**Checks:** a sub-event outside its parent's interval is reported as an issue.
 
 ## 6. Ordering without dates
 
@@ -69,7 +69,7 @@ Birth, death, founding and destruction are already the bounds of entities' exist
 - The timeline places undated events according to these constraints.
 - A dated event constrains the undated events around it: if the treaty is from 312 and the battle was before it, the battle shows as "by 312".
 
-**Checks:** cycles (A before B before A) and conflicts with known dates produce warnings; the affected positions show as unresolved.
+**Checks:** cycles (A before B before A) and conflicts with known dates are reported as issues; the affected positions show as unresolved.
 
 ## 7. Effects and causality
 

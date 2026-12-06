@@ -47,7 +47,7 @@ Bridges layers and entities (topic 1.1). It analyzes layers and **suggests** ent
 |---|---|---|
 | Islands and continents | Connected regions above sea level | Yes |
 | Lakes | Connected regions of the lake mask | Yes |
-| Rivers | Vectorization of the river mask | Yes |
+| Rivers | The vector river layer produced by the hydrology bridge from the river mask | Yes |
 | Peaks | Topographic prominence above a threshold | Yes |
 | Mountain ranges | Connected regions of the mountain mask | Yes, as approximate areas |
 | Coastlines | The outline of islands and continents, not entities of their own | No |
@@ -107,7 +107,7 @@ Magical exceptions **inside** a physical space (a valley of eternal winter) need
 
 ## Underground spaces
 
-A physical world can have underground realms: spaces **stacked below** a host space, sharing its grid and coordinates, with their own cave floor, cave ceiling and cave mask layers (topic 1.2, ADR-0023). Orography supports them from its first version (see [orography.md](orography.md#underground-spaces)). Underground spaces are physical: they inherit the host's body, astronomy and time flow, but not insolation; their temperature and biomes are painted. Cave rivers are drawn by hand, as hydrology stays out of scope.
+A physical world can have underground realms: spaces **stacked below** a host space, sharing its grid and coordinates, with their own cave floor, cave ceiling and cave mask layers (topic 1.2, ADR-0023). Orography supports them from its first version (see [orography.md](orography.md#underground-spaces)). Underground spaces are physical by default (their mode can be changed like any space's): they inherit the host's body, astronomy and time flow, but not insolation; their temperature and biomes are painted. Cave rivers are drawn by hand, as hydrology stays out of scope.
 
 ## Core needs found
 

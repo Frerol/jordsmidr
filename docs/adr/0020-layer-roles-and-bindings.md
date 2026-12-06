@@ -11,11 +11,16 @@ Tools exchange data only through layers (ADR-0001). A world often has several ca
 
 - A layer can fill a semantic **role** (`terrain`, `mountain_mask`, `river_mask`, `insolation`, `cave_floor`…). Each role declares the layer kind it expects.
 - Each space has **role bindings** that say which layer fills each role. Tools read and write by role.
-- A tool producing a layer for an **unbound** role binds it; for a **bound** role it writes the layer and offers the switch in context, never rebinding on its own.
+- Writing outputs:
+  - running a tool **again on its own output layer** replaces that layer in place; manual patches keep applying and the binding does not change;
+  - producing a **different** layer for a role that is already bound (an import from Wilbur while the terrain comes from orography) writes a new layer and offers the switch in context, never rebinding on its own;
+  - a tool producing a layer for an **unbound** role binds it;
+  - **re-importing** the same package updates the layer created by the previous import;
+  - **locked** layers are never replaced (ADR-0016).
 - Changing a binding is a far-reaching value (ADR-0016).
 - Binding a layer of an unexpected kind produces a note, not a refusal (ADR-0014).
 - Authors can define their own roles; tools only use the built-in ones.
-- Provenance and staleness refer to the concrete layers read.
+- Provenance records, for each input, **the role and the concrete layer read**, with its hash. An output is stale when an input's hash changed **or** the role is now bound to another layer.
 - Bindings may later gain validity intervals, for paleogeography.
 
 ## Consequences

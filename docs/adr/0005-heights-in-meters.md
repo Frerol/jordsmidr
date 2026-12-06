@@ -1,6 +1,6 @@
 # ADR-0005: Elevations in meters, float32
 
-- **Status:** Accepted
+- **Status:** Accepted (sea level amended by ADR-0025: a temporal property of each space)
 - **Date:** 2026-12-04
 
 ## Context

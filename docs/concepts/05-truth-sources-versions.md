@@ -80,8 +80,9 @@ Myths and legends are usually religious elements. How to model them is deferred 
 - a religion is an entity and a **belief holder**: its account of creation is a set of claims attributed to it;
 - sacred texts are **sources**;
 - deities have a **reality status**: in a fantasy world they may actually exist (canonical, acting in the world) or not, and a real deity can still be the subject of false myths;
-- divine realms can be **spaces**, with their own time flow;
-- religious calendars (holy days, festivals) are **calendars** of a culture.
+- divine realms can be **spaces**, usually in free physics mode (topic 1.2), with their own time flow and passages to other spaces;
+- sun and moon deities can be linked to **celestial bodies** (topic 1.7), which are entities like any other;
+- religious calendars (holy days, festivals) are **calendars** used by a culture; like every calendar, they belong to a space.
 
 Questions to answer then:
 - Is a myth a narrative, a source, or a type of its own?

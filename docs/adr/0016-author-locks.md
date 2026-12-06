@@ -9,7 +9,7 @@ Some values have consequences across the whole world. The clearest case appeared
 
 ## Decision
 
-- The system marks certain values as **far-reaching**: the main space's reference astronomy and absolute units (including the linked body inputs that feed them), the world epoch, calendar definitions, and grid dimensions and cell size.
+- The system marks certain values as **far-reaching**: the main space's reference astronomy and absolute units (including the linked body inputs that feed them), the world epoch, calendar definitions, grid dimensions and cell size, and layer role bindings (ADR-0020).
 - Editing an unlocked far-reaching value shows an **in-context explanation** of its consequences, with a shortcut to lock it. No dialogs, confirmations or notifications (ADR-0015).
 - The author can **lock** any value, entity, calendar, or world or space setting. A locked element is read-only in the application until the author unlocks it, in place, with a single action. Locking and unlocking are undoable edits.
 - Nothing is locked by default.

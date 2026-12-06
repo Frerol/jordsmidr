@@ -1,6 +1,6 @@
 # ADR-0012: Stale layers only produce warnings
 
-- **Status:** Accepted
+- **Status:** Accepted (presentation refined by ADR-0015: stale data is work in progress, not an issue)
 - **Date:** 2026-12-04
 
 ## Context
