@@ -22,6 +22,7 @@ Each structural decision is recorded in a short file with context, decision, con
 | [0016](0016-author-locks.md) | Author locks and far-reaching values | Accepted |
 | [0017](0017-quantities-stored-as-written.md) | Physical quantities stored as written, with units | Accepted |
 | [0018](0018-cheap-computed-values-not-persisted.md) | Cheap computed values are not persisted | Accepted |
+| [0019](0019-presets-copied-not-linked.md) | Presets are copied into the world, not linked | Accepted |
 
 ## Template
 

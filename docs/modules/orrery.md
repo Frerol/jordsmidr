@@ -11,7 +11,7 @@ An intermediate sketch of an **optional** tool for defining a fictional star sys
 
 Let authors who want it ground their world in a plausible star system: choose a star, place planets and moons on orbits, and get the consequences (year length, gravity, habitable zone, how big the sun and moons look in the sky, how much light each latitude receives through the year).
 
-Authors who do not care keep using the **simple mode** of astronomy (topic 1.3: "24 h day, 365.25-day year"). The orrery never becomes a requirement for any other tool.
+Authors who do not care keep using the **simple mode** of astronomy (topic 1.3: "24 h day, 365.25-day year"), usually filled from an **astronomy preset** such as Earth, the default for new worlds (topic 1.8). The orrery never becomes a requirement for any other tool. A preset at the full level creates a star system the orrery can then work on.
 
 The tool is inspired by the *Worldbuilding Spreadsheet* by Nikolai Hersfeldt, a companion to the "An Apple Pie from Scratch" series on [Worldbuilding Pasta](https://worldbuildingpasta.blogspot.com/). See [Sources and credits](#sources-and-credits).
 
@@ -94,7 +94,8 @@ Following the calm interface (ADR-0015), these appear as notes or suggestions, i
 3. **Shared astronomy math in the core.** Kepler's equation, solar declination, insolation by latitude and day of the year, and the derivation of solar day, tropical year and synodic months live in `jordsmidr-core`, so climate works without the orrery. The orrery keeps only stellar and planetary physics.
 4. **Computed values are not persisted.** Files store inputs and overrides only; computed values are calculated on demand and cached in the index. Overrides always win; a strong divergence produces a note (ADR-0018).
 5. **Quantities stored as written.** `{ value: 1.0, unit: solar_mass }`; SI only inside computations (ADR-0017).
-6. **Implement from the primary sources.** Each formula is implemented from the paper the spreadsheet cites, with its source and validity range recorded in the full design document. The spreadsheet serves as a **test oracle** (same inputs, same outputs within a tolerance), together with sanity tests (the Sun and the Earth must give 365.25 days, 1 g and a habitable zone around 0.95–1.67 AU). The spreadsheet and the blog are credited explicitly.
+6. **Presets.** Astronomy presets (topic 1.8, ADR-0019) give the orrery ready-made systems: Earth, Mars, well-studied exoplanets, Earth in other epochs and original archetypes. Their values and sources are listed in the full design document.
+7. **Implement from the primary sources.** Each formula is implemented from the paper the spreadsheet cites, with its source and validity range recorded in the full design document. The spreadsheet serves as a **test oracle** (same inputs, same outputs within a tolerance), together with sanity tests (the Sun and the Earth must give 365.25 days, 1 g and a habitable zone around 0.95–1.67 AU). The spreadsheet and the blog are credited explicitly.
 
 ## Core needs found
 

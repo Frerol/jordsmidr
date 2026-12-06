@@ -62,6 +62,8 @@ Before any code, the core concepts are defined in [`concepts/`](concepts/).
 - [ ] Validity intervals on entities and relations
 - [ ] Core astronomy math: Kepler's equation, derivation of solar day, tropical year and synodic months, solar declination and insolation by latitude
 - [ ] Author locks and in-context explanation of far-reaching values (ADR-0016)
+- [ ] Presets (ADR-0019): file format, built-in and user presets, application as a copy with origin record
+- [ ] Earth astronomy preset (simple level) as the default for new worlds; Gregorian and Julian calendar presets
 
 ## M6 — Political geography
 - [ ] Territorial units (stable polygons) and editing in the application
@@ -87,6 +89,7 @@ Before any code, the core concepts are defined in [`concepts/`](concepts/).
 - [ ] `jordsmidr-orrery` crate, tier 1: star luminosity, radius, temperature and habitable zone; planet period, radius, gravity, flux; moon Roche and stability limits; apparent size and brightness in the sky
 - [ ] Computed values with overrides, cached in the index (ADR-0018); validity-range notes
 - [ ] Tests against the Worldbuilding Spreadsheet as an oracle, plus Sun–Earth sanity tests
+- [ ] Astronomy presets at the full level: Earth, Mars, selected exoplanets, Earth in other epochs, original archetypes
 - [ ] System view and body panel in the application
 
 ## M9 — Climate

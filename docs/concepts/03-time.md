@@ -67,6 +67,8 @@ A space's astronomy can be described in two modes:
 - **Physical mode**: the author enters the fundamental quantities (rotation period, orbital period, direction of rotation, precession period, and each moon's orbital period), and the system **derives** the mean solar day, the tropical year, the number of solar days per year and each moon's synodic month.
 - **Simple mode**: the author enters the solar day and the year in solar days directly ("24 h day, 365.25-day year"). Physical mode is optional and can be adopted later.
 
+A space's astronomy can also be filled from an **astronomy preset** (topic 1.8); new worlds start with Earth's values.
+
 In physical mode, the fundamental quantities can be typed by hand or read from a **linked celestial body** (topic 1.7), with per-value overrides.
 
 By default, **absolute units use the mean solar day and the tropical year** of the main space, since those follow daily life and the seasons. The sidereal year can be chosen instead. Lunar calendars use synodic months.
@@ -119,6 +121,8 @@ A calendar can define:
 - **lunar and lunisolar** schemes through arithmetic cycle rules (alternating 29- and 30-day months, an extra month every N years);
 - **year numbering**: starting year, whether a year zero exists, a label for years before the start ("before the Founding");
 - **eras** (section 5).
+
+Ready-made calendars such as the Gregorian and Julian ones are available as **calendar presets** (topic 1.8).
 
 Calendars that require real astronomical simulation (months that begin on the observation of the new moon, for example) are out of scope for now.
 

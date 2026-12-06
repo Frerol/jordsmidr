@@ -13,6 +13,7 @@ Each topic is discussed, decided and recorded before the corresponding code is w
 | 1.5 Truth, sources and versions | [05-truth-sources-versions.md](05-truth-sources-versions.md) | Decided |
 | 1.6 Provenance and data lifecycle | [06-provenance-lifecycle.md](06-provenance-lifecycle.md) | Decided |
 | 1.7 Celestial bodies and star systems | [07-celestial-bodies.md](07-celestial-bodies.md) | Decided |
+| 1.8 Presets | [08-presets.md](08-presets.md) | Decided |
 
 After the core topics come an intermediate sketch of each module and the full design of orography and the hydrology bridge. Finally, the architecture and the ADRs are revised with whatever changed.
 
@@ -140,3 +141,8 @@ Terms defined so far. Each one points to the document that defines it.
 | Quantity with unit | A physical value stored as written, with an explicit unit, converted to SI only for computation | 07 |
 | Computed value | A value calculated from others; cheap ones are not persisted, only their inputs and overrides | 07 |
 | Override | A value written by the author in place of a computed or inherited one; it always wins | 07 |
+| Preset | A named, versioned bundle of values of one kind (astronomy, calendar) that the author copies into the world | 08 |
+| Origin record | Informative note of which preset and version a world's values were copied from; affects no computation | 08 |
+| Simple level | The part of an astronomy preset with values only (day, year, moons, obliquity, eccentricity, radius, gravity), creating no entities | 08 |
+| Full level | The optional part of an astronomy preset that creates the star system as entities | 08 |
+| Archetype | A built-in, original fictional preset that illustrates the effect of a parameter (tidally locked world, high obliquity…) | 08 |

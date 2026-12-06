@@ -5,7 +5,7 @@
 
 This topic defines stars, planets and moons as entities, how a space relates to the body whose surface it represents, and two general rules that came out of this topic: quantities with units, and computed values. The tool that works on these concepts is sketched in [`../modules/orrery.md`](../modules/orrery.md).
 
-All rules below follow the [permissive authoring](README.md#permissive-authoring) and [calm interface](README.md#calm-interface) principles. Everything here is **optional**: a world that never defines a celestial body uses the simple mode of astronomy (topic 1.3) and loses nothing.
+All rules below follow the [permissive authoring](README.md#permissive-authoring) and [calm interface](README.md#calm-interface) principles. Everything here is **optional**: a world that never defines a celestial body uses the simple mode of astronomy (topic 1.3) and loses nothing. Authors who want a known starting point can apply an astronomy preset (topic 1.8), at the simple level (values only) or the full level (the star system as entities).
 
 ## 1. Celestial body
 
