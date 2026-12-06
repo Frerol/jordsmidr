@@ -17,8 +17,11 @@ Each structural decision is recorded in a short file with context, decision, con
 | [0011](0011-political-geography-territorial-units.md) | Political geography through territorial units | Accepted |
 | [0012](0012-staleness-is-a-warning.md) | Stale layers only produce warnings | Accepted |
 | [0013](0013-language-policy.md) | American English as the primary language | Accepted |
-| [0014](0014-permissive-authoring.md) | Permissive authoring: nothing blocks editing | Accepted (amended by ADR-0015) |
+| [0014](0014-permissive-authoring.md) | Permissive authoring: nothing blocks editing | Accepted (amended by ADR-0015 and ADR-0016) |
 | [0015](0015-calm-interface.md) | Calm interface: issues are pulled, never pushed | Accepted |
+| [0016](0016-author-locks.md) | Author locks and far-reaching values | Accepted |
+| [0017](0017-quantities-stored-as-written.md) | Physical quantities stored as written, with units | Accepted |
+| [0018](0018-cheap-computed-values-not-persisted.md) | Cheap computed values are not persisted | Accepted |
 
 ## Template
 

@@ -1,6 +1,6 @@
 # ADR-0014: Permissive authoring: nothing blocks editing
 
-- **Status:** Accepted (severity levels amended by ADR-0015)
+- **Status:** Accepted (severity levels amended by ADR-0015; author locks added by ADR-0016)
 - **Date:** 2026-12-04
 
 ## Context

@@ -12,6 +12,7 @@ Each topic is discussed, decided and recorded before the corresponding code is w
 | 1.4 Relations and events | [04-relations-events.md](04-relations-events.md) | Decided |
 | 1.5 Truth, sources and versions | [05-truth-sources-versions.md](05-truth-sources-versions.md) | Decided |
 | 1.6 Provenance and data lifecycle | [06-provenance-lifecycle.md](06-provenance-lifecycle.md) | Decided |
+| 1.7 Celestial bodies and star systems | [07-celestial-bodies.md](07-celestial-bodies.md) | Decided |
 
 After the core topics come an intermediate sketch of each module and the full design of orography and the hydrology bridge. Finally, the architecture and the ADRs are revised with whatever changed.
 
@@ -37,6 +38,7 @@ Authors build a world gradually: they think of characteristics and relations a l
 4. **Start generic, refine later.** A relation can start as a generic `related_to` and get a type later; a generic entity type can be swapped for a more specific one; mentioning an unknown name in text offers to create a stub on the spot, without leaving the writing.
 5. **Restructuring is easy and reversible.** Changing type, promoting a relation to an entity, merging, splitting, anchoring and unanchoring are first-class operations. Every edit can be undone.
 6. **Complexity on demand.** The interface shows simple fields first. Date precision, anchors, calendars and time flow appear only when the author looks for them.
+7. **The author can protect their own data.** Any value can be **locked** by the author against accidental change; values with world-wide consequences explain those consequences in place when edited unlocked. The system never imposes a lock; only the author sets and lifts it (topic 1.6, ADR-0016).
 
 ## Calm interface
 
@@ -127,3 +129,14 @@ Terms defined so far. Each one points to the document that defines it.
 | Migration | An offered, backed-up, deterministic conversion of a project to a newer schema version | 06 |
 | Work in progress | Stubs, drafts and stale data: normal states listed apart from issues | 06 |
 | Accepted issue | An issue the author marked as intentional, hidden from the default view | 06 |
+| Far-reaching value | A value whose change affects the whole world (absolute units, epoch, calendar definitions, grid size); edits explain their consequences in place | 06 |
+| Lock | An author-set protection making a value or element read-only in the application and skipped by tools, until the author lifts it | 06 |
+| Celestial body | An entity of base type `celestial_body` (star, planet, moon, asteroid, comet), with optional orbit and physical body facets | 07 |
+| Body class | The kind of a celestial body (star, planet, dwarf planet, moon, asteroid, comet), stored as a field | 07 |
+| Orbit | Facet with a body's parent and orbital elements | 07 |
+| Physical body | Facet with a body's mass, radius or composition, albedo, rotation and obliquity | 07 |
+| Star system | An optional entity grouping celestial bodies, with a name and an age; circumbinary planets orbit it | 07 |
+| Linked body | The celestial body whose surface a space represents; the space's physical astronomy is read from it | 07 |
+| Quantity with unit | A physical value stored as written, with an explicit unit, converted to SI only for computation | 07 |
+| Computed value | A value calculated from others; cheap ones are not persisted, only their inputs and overrides | 07 |
+| Override | A value written by the author in place of a computed or inherited one; it always wins | 07 |

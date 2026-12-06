@@ -67,6 +67,8 @@ A space's astronomy can be described in two modes:
 - **Physical mode**: the author enters the fundamental quantities (rotation period, orbital period, direction of rotation, precession period, and each moon's orbital period), and the system **derives** the mean solar day, the tropical year, the number of solar days per year and each moon's synodic month.
 - **Simple mode**: the author enters the solar day and the year in solar days directly ("24 h day, 365.25-day year"). Physical mode is optional and can be adopted later.
 
+In physical mode, the fundamental quantities can be typed by hand or read from a **linked celestial body** (topic 1.7), with per-value overrides.
+
 By default, **absolute units use the mean solar day and the tropical year** of the main space, since those follow daily life and the seasons. The sidereal year can be chosen instead. Lunar calendars use synodic months.
 
 Edge cases the model accepts:

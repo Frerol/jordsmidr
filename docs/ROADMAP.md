@@ -1,6 +1,6 @@
 # Roadmap
 
-Milestones follow the order of interest: first orography and the round trip with hydrology, then the application, and then world management (entities, time, politics). Tectonics and climate come later, together with the spherical grid.
+Milestones follow the order of interest: first orography and the round trip with hydrology, then the application, and then world management (entities, time, politics). Tectonics, the optional star system tool (orrery) and climate come later, together with the spherical grid.
 
 Before any code, the core concepts are defined in [`concepts/`](concepts/).
 
@@ -60,6 +60,8 @@ Before any code, the core concepts are defined in [`concepts/`](concepts/).
 - [ ] Events linked to places and entities
 - [ ] Timeline in the application with filters by region, entity and era
 - [ ] Validity intervals on entities and relations
+- [ ] Core astronomy math: Kepler's equation, derivation of solar day, tropical year and synodic months, solar declination and insolation by latitude
+- [ ] Author locks and in-context explanation of far-reaching values (ADR-0016)
 
 ## M6 — Political geography
 - [ ] Territorial units (stable polygons) and editing in the application
@@ -79,13 +81,22 @@ Before any code, the core concepts are defined in [`concepts/`](concepts/).
 - [ ] Export of projected flat crops for hydrology
 - [ ] Bathymetry: shelf, slope, ridges and trenches
 
-## M8 — Climate
+## M8 — Orrery (optional)
+- [ ] Quantities with units and unit table in the core (ADR-0017)
+- [ ] `celestial_body` and `star_system` entities; space linked to a body
+- [ ] `jordsmidr-orrery` crate, tier 1: star luminosity, radius, temperature and habitable zone; planet period, radius, gravity, flux; moon Roche and stability limits; apparent size and brightness in the sky
+- [ ] Computed values with overrides, cached in the index (ADR-0018); validity-range notes
+- [ ] Tests against the Worldbuilding Spreadsheet as an oracle, plus Sun–Earth sanity tests
+- [ ] System view and body panel in the application
+
+## M9 — Climate
 - [ ] Temperature by latitude and elevation
 - [ ] Prevailing winds and orographic precipitation with rain shadow
 - [ ] Simplified ocean currents
 - [ ] Köppen classification and biome mask
 
 ## Future ideas
+- Orrery tier 2: binary systems, habitable zone evolution, tidal locking and tides, heat model, eclipses
 - Full tectonic simulation as an optional mode
 - Lithology and rock resistance feeding erosion
 - High-resolution detail areas (down to the building level), with tiled rasters if needed

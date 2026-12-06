@@ -21,10 +21,13 @@ An intermediate sketch: for each tool, what it reads, what it produces and what 
                 ranges, coastlines)                         precipitation, Köppen, biomes)
 ```
 
+Upstream of this flow, the optional [orrery](orrery.md) derives a space's astronomy (day, year, obliquity, eccentricity, moons) from a star system. Climate reads that astronomy whether it came from the orrery or was typed by hand.
+
 Every tool is **optional and independent**: any layer can be painted by hand, imported or generated, and each tool only reads layers, without knowing where they came from.
 
 | Tool | Reads | Produces |
 |---|---|---|
+| **Orrery** (optional, [own sketch](orrery.md)) | Author-defined stars, planets and moons | Derived body quantities that feed the astronomy of a space (topic 1.3) and, through it, insolation for climate |
 | **Tectonics** | Author-drawn plates (geometry, crust type, age, motion) | Boundary types, orogeny masks with type, ridge direction and age, crust type, base bathymetry |
 | **Orography** | Terrain sketch, mountain masks (optionally with direction and age) | Terrain |
 | **Hydrology bridge** | Effective terrain on a date | Export package; on return: eroded terrain, river and lake masks, flow accumulation |
@@ -44,7 +47,7 @@ Future ideas: lithology (rock types influencing erosion) and full tectonic simul
 ## Core needs found
 
 To be included in the architecture revision:
-1. **Extended astronomy**: axial tilt (which creates seasons) and orbital eccentricity.
+1. **Extended astronomy**: axial tilt (which creates seasons) and orbital eccentricity. Shared with the [orrery](orrery.md) sketch, which also proposes keeping insolation math in the core.
 2. **Latitude on flat worlds**: optional geographic placement of a flat grid ("the southern edge is at 30°N, the northern edge at 50°N"); without it, climate cannot run on a flat grid.
 3. **Layer roles and role bindings** (proposal 2).
 4. **New layer kinds**: `direction` (angles, for ridge or wind direction); categorical layers with class tables (crust type, Köppen, biome).
