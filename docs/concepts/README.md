@@ -81,6 +81,16 @@ Terms defined so far. Each one points to the document that defines it.
 | Administrative membership | A temporal relation of belonging, independent of geography | 02 |
 | Patch | A layer covering part of another layer, storing a difference, with a validity interval | 02 |
 | Effective layer | A layer plus the patches valid on a given date | 02 |
+| Physics mode | Whether the laws of physics apply in a space: `physical` (default) or `free` | 02 |
+| Free space | A space where physical checks are silent, physical tools are not offered and astronomy is optional (astral plane, fae realm, disc world) | 02 |
+| Flat grid | A regional map of a world in meters; it says nothing about the world's shape | 02 |
+| Stacked space | A space declared below a host space, sharing its grid; an underground level | 02 |
+| Host space | The space a stacked space lies below, from which it inherits grid, body, astronomy and time flow | 02 |
+| Passage | An entity connecting two locations, usually in different spaces: cave mouth, shaft, portal | 02 |
+| Role | The meaning a layer fills for tools (terrain, river mask, insolation…), with an expected layer kind | 02 |
+| Role binding | Which layer fills a role in a space | 02 |
+| Layer kind | The nature of a layer's values: height, mask, scalar, direction, orientation, categorical | 02 |
+| Layer set | An ordered group of layers of the same kind handled as one, such as the climate months | 02 |
 | Date | A point in time as written by the author (calendar, fields, precision), with a computed uncertainty interval | 03 |
 | Time interval | A start and an end date, either of which can be open | 03 |
 | Absolute time | World-level time scale that governs every space; the supreme reference on which every event is placed | 03 |

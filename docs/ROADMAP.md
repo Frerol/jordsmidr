@@ -1,6 +1,6 @@
 # Roadmap
 
-Milestones follow the order of interest: first orography and the round trip with hydrology, then the application, and then world management (entities, time, politics). Tectonics, the optional star system tool (orrery) and climate come later, together with the spherical grid.
+Milestones follow the order of interest: first orography and the round trip with hydrology, then the application, and then world management (entities, time, politics). Tectonics, the optional star system tool (orrery) and climate come later; the spherical grid comes last. Several spaces, including underground levels stacked below the surface, are supported from the start.
 
 Before any code, the core concepts are defined in [`concepts/`](concepts/).
 
@@ -10,11 +10,13 @@ Before any code, the core concepts are defined in [`concepts/`](concepts/).
 - [ ] `world.toml` manifest with `schema_version` (reading, validation, deterministic writing)
 - [ ] Abstract grid interface + `flat` implementation (x east, y north, bottom-left origin)
 - [ ] Layers reference their grid (base or detail area), even though only the base exists for now
+- [ ] Several spaces in `world.toml`, each with a physics mode (`physical` or `free`); spaces stacked below a host share its grid (ADR-0022, ADR-0023)
+- [ ] Layer roles and per-space role bindings (ADR-0020)
 - [ ] Raster layers: reading and writing float32 TIFF + `.layer.json`
 - [ ] Provenance with input hashes and stale-layer warnings (blocking nothing)
 - [ ] Per-tool seed derived from the world seed
-- [ ] CLI: `new`, `layer import` (8/16-bit PNG → meters), `layer export`, `status`
-- [ ] Sample project in `examples/` with a rough heightmap
+- [ ] CLI: `new`, `layer import` (8/16-bit PNG → meters), `layer export`, `status`, all taking a space argument
+- [ ] Sample project in `examples/` with a rough heightmap and one underground level
 - [ ] `lab/` structure (Python environment, reading and writing project formats)
 
 ## M1 — Orography
@@ -22,9 +24,10 @@ Before any code, the core concepts are defined in [`concepts/`](concepts/).
 - [ ] `jordsmidr-orography` crate: mask (given or derived), ridged multifractal noise, blending
 - [ ] Parallelized thermal erosion
 - [ ] Light hydraulic erosion (optional)
+- [ ] Underground spaces: cave floor and ceiling from a floor sketch and a cave mask, with a check against the host's terrain
 - [ ] `orography run` CLI command
 - [ ] Before/after comparison image (hillshade) for visual validation
-- [ ] Shape, range, determinism and talus angle tests
+- [ ] Shape, range, determinism and talus angle tests; minimum cave height tests
 
 ## M2 — Hydrology bridge
 - [ ] 16-bit PNG/RAW export + `export.json`, with optional cropping
@@ -42,6 +45,7 @@ Before any code, the core concepts are defined in [`concepts/`](concepts/).
 - [ ] Inspection tools: elevation under the cursor, elevation profile, distance, area, hypsometry
 - [ ] Running tools in the background with progress and cancellation
 - [ ] Stale-layer indication
+- [ ] Switching between stacked levels, with the host's outline as an overlay
 
 ## M4 — Entities (codex)
 - [ ] Entity type schemas in the core (place, character, faction, culture, religion…)
@@ -53,6 +57,8 @@ Before any code, the core concepts are defined in [`concepts/`](concepts/).
 - [ ] Entities with a location shown on the map
 - [ ] Zoom generalization with `min_scale`
 - [ ] Visibility field and filters
+- [ ] Passages between spaces
+- [ ] Features tool: suggested islands, lakes, rivers, peaks and ranges, matched by overlap across regenerations, with persisted dismissals
 
 ## M5 — Chronicle
 - [ ] Internal time scale in seconds, configurable day length, dates with precision (from `hour` and `day_part` to `era`)
@@ -75,12 +81,11 @@ Before any code, the core concepts are defined in [`concepts/`](concepts/).
 - [ ] Time slider on the map
 - [ ] Subdividing units with versioning of the division
 
-## M7 — Tectonics and spherical grid
-- [ ] `equirectangular` grid implementation
-- [ ] User-drawn plates with crust type, age and motion (Euler pole)
+## M7 — Tectonics (flat grid)
+- [ ] `orientation` and `categorical` layer kinds (ADR-0021)
+- [ ] `tectonic_plate` entities with lineage, crust type, age, velocity and optional rotation
 - [ ] Boundary classification (convergent, divergent, transform) and relative velocities
-- [ ] Orogeny masks with type, ridge orientation and age, consumable by orography
-- [ ] Export of projected flat crops for hydrology
+- [ ] Orogeny masks with type, ridge orientation and age, consumable by orography; painted relict orogenies
 - [ ] Bathymetry: shelf, slope, ridges and trenches
 
 ## M8 — Orrery (optional)
@@ -93,10 +98,18 @@ Before any code, the core concepts are defined in [`concepts/`](concepts/).
 - [ ] System view and body panel in the application
 
 ## M9 — Climate
-- [ ] Temperature by latitude and elevation
+- [ ] Latitude of flat grids in physical spaces (map center; 45°N assumed with a note)
+- [ ] `insolation` role: computed in physical spaces, paintable in free ones
+- [ ] Climate months (N equal parts of the tropical year) as layer sets; `direction` layer kind
+- [ ] Temperature by insolation and elevation
 - [ ] Prevailing winds and orographic precipitation with rain shadow
 - [ ] Simplified ocean currents
-- [ ] Köppen classification and biome mask
+- [ ] Köppen classification with thresholds as fractions of the year, and biome mask
+
+## M10 — Spherical grid
+- [ ] `equirectangular` grid implementation
+- [ ] Plate motion with Euler poles
+- [ ] Export of projected flat crops for hydrology
 
 ## Future ideas
 - Orrery tier 2: binary systems, habitable zone evolution, tidal locking and tides, heat model, eclipses

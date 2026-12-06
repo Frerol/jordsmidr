@@ -1,6 +1,6 @@
 # ADR-0006: Internal rasters as float32 TIFF
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by ADR-0021: direction, orientation and categorical kinds)
 - **Date:** 2026-12-04
 
 ## Context

@@ -14,7 +14,7 @@ A **space** is a surface with its own geometry (base grid, detail areas, layers)
 - Every entity location states which space it is in.
 - The timeline is single for the whole world, regardless of space.
 
-**Implementation:** the model supports several spaces from the start; the first implementation supports only one.
+**Implementation:** the model supports several spaces from the start, and so does the first implementation, including spaces stacked below a host (topic 1.2, section 9).
 
 ## 2. Fields and entities
 

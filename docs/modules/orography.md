@@ -49,9 +49,43 @@ The seed comes from the manifest's `seed`, combined with the tool name, so diffe
 
 The defaults will be tuned in the lab (`lab/`) before the Rust implementation.
 
+## Underground spaces
+
+- **Status:** Proposed; the algorithm is to be prototyped in the lab.
+
+Orography also works on spaces stacked below a host (topic 1.2, section 9), producing the cave floor and ceiling of an underground realm.
+
+| Layer | Direction | Kind | Required |
+|---|---|---|---|
+| `cave_floor_sketch` | input | `height` (m) | yes |
+| `cave_mask` | input | `mask` (0–1) | yes: where there is open space |
+| `cave_height` | input | `height` (m) | no; constant `cave_height_m` if absent |
+| host `terrain` | input (read-only) | `height` (m) | no; used only for the check against the surface |
+| `cave_floor` | output | `height` (m) | — |
+| `cave_ceiling` | output | `height` (m) | — |
+
+Outline:
+1. Detail the floor sketch with the same ridged noise, at a smaller amplitude and wavelength (rubble, ledges).
+2. Build the ceiling as floor plus cave height, with its own noise, inverted (hanging formations).
+3. Keep the ceiling at least `min_cave_height_m` above the floor inside the mask, by raising the ceiling.
+4. Fade floor and ceiling together at the mask edges, so caverns close smoothly into rock.
+5. Report, as notes, places where the ceiling rises above the host's terrain (possible openings).
+
+```toml
+[tools.orography.underground]
+cave_height_m = 80.0
+min_cave_height_m = 3.0
+floor_amplitude_m = 40.0
+ceiling_amplitude_m = 30.0
+wavelength_m = 2000.0
+```
+
+Open questions for the full design: how caverns connect into tunnel networks, whether thermal erosion applies to cave floors, and how the cave mask can be drafted (painted by hand, or generated from a few seed shapes).
+
 ## Minimum tests
 
 - The output has the grid's shape and contains no NaN.
 - Outside the mask, the terrain differs from the `sketch` only by erosion.
 - The same input with the same seed produces exactly the same output; different seeds produce different outputs.
 - Thermal erosion leaves no slopes above the angle of repose (within a tolerance).
+- Underground: inside the cave mask, the ceiling is at least `min_cave_height_m` above the floor; outside it, floor and ceiling meet.

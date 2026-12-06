@@ -91,6 +91,64 @@ Values that apply to the whole space, such as **sea level**, are temporal proper
 - Tools that read a layer can ask for its effective version on a given date.
 - Export for hydrology accepts a date ("export the terrain of the year 450").
 
+## 8. Physics mode
+
+Each space has a **physics mode**:
+- **physical** (default): the laws of physics apply. Physical tools (tectonics, orrery, computed insolation) are offered, physical plausibility checks run, and a flat grid has a latitude (see below).
+- **free**: the laws of physics do not have to hold: an astral plane, a fae realm, a disc world. Physical checks are silent, physical tools are not offered by default (the author can still run them), insolation can be painted, and **astronomy is optional**: a space without astronomy has no days or seasons of its own, but its time still flows (topic 1.3).
+
+Everything else (entities, time, maps, political geography) works the same in both modes. A magical exception inside a physical space (a valley of eternal winter) needs no mode change: a manual patch on the relevant layer does it, possibly with a validity interval.
+
+### The flat grid is a map, not a shape
+The `flat` grid (ADR-0004) is a **regional map** of a world, in meters, like a map of one continent. It says nothing about the shape of the world. In a **physical** space, the world is still round and the map has a latitude: one parameter, the latitude of the map's center, from which the latitude span follows using the grid size and the planet's radius. A disc world is a **free** space that happens to use a flat grid.
+
+## 9. Stacked spaces
+
+A space can be declared **below** another, its **host**: an underground realm beneath the surface, possibly in several levels, each stacked below the previous one.
+
+- A stacked space **shares the host's grid**: the same coordinates, the same detail areas. The point (x, y) underground lies exactly beneath the point (x, y) on the surface. It declares no grid of its own.
+- It has an approximate **depth range** and its own layers: cave floor, cave ceiling, cave mask (where there is open space) and any others, such as painted temperature and biomes.
+- It **inherits** from its host the celestial body, the astronomy and the time flow: time passes the same way and the host's calendars apply. It does **not** inherit insolation.
+- It has its own physics mode, physical by default.
+
+**Invariants**
+- The chain of hosts never loops, and the root host is not itself stacked. This is a structural guarantee: the interface only offers valid hosts.
+- A cave ceiling below its floor, or above the host's terrain, is a content check. The second may be intentional: an opening to the sky.
+
+## 10. Passages
+
+A **passage** is an entity of base type `passage` that connects two locations, usually in different spaces: the mouth of a cave and the tunnel it leads to, a shaft between two underground levels, a portal to an astral plane.
+
+- Each end is a location (section 2) and states its space.
+- A passage can be two-way or one-way, and has existence (a collapsed entrance), visibility (a secret entrance known only to the game master) and everything else entities have.
+
+## 11. Layer roles and bindings
+
+A layer can fill a **role**: the meaning tools rely on, such as `terrain`, `mountain_mask`, `ridge_orientation`, `crust_type`, `river_mask`, `flow_accumulation`, `insolation`, `temperature`, `biome`, `cave_floor`, `cave_ceiling`, `cave_mask`.
+
+- Each space has **role bindings**: which layer fills each role ("the terrain of this space is `wilbur_eroded`"). Tools ask for roles; switching the active terrain is changing a binding, not renaming files.
+- Each role declares the layer kind it expects. Binding a layer of another kind produces a note.
+- Authors can create their own roles; tools only know the built-in ones.
+- Changing a binding is a **far-reaching value** (topic 1.6, section 8).
+- A tool that produces a layer for an unbound role binds it; for a bound role, it only offers the switch.
+- Provenance and staleness refer to the layers actually read, not to roles.
+- Bindings may later gain validity intervals (paleogeography).
+
+## 12. Layer kinds
+
+| Kind | Content | Storage |
+|---|---|---|
+| `height` | Elevation or depth in meters, signed | float32 TIFF |
+| `mask` | Values from 0 to 1 | float32 TIFF |
+| `scalar` | Any other quantity with a unit (temperature, precipitation, insolation) | float32 TIFF |
+| `direction` | A direction with a sense (wind): 0° and 180° differ | float32 TIFF, two bands (u, v) |
+| `orientation` | A direction without a sense (a ridge): 0° and 180° are the same | float32 TIFF, two bands (u, v) of the doubled angle |
+| `categorical` | Classes (crust type, Köppen, biome) | integer TIFF with a class table (id, key, name, color) in the metadata |
+
+- Directions and orientations are stored as vector components so that resampling and averaging work across 0°/360°; the interface shows them as azimuths.
+- Categorical layers are resampled by nearest neighbor or mode, never interpolated.
+- A **layer set** is an ordered group of layers of the same kind treated as one, such as the climate months.
+
 ## Impact on the architecture
 
 To be revised at the end of the core topics:
@@ -99,3 +157,6 @@ To be revised at the end of the core topics:
 - Layer metadata gains an optional validity interval and a `patch` kind with a target layer and an order.
 - Sea level becomes a temporal property of the space instead of a single value in `world.toml`.
 - Effective-layer computation in the core; `date` parameter on tools and exports.
+- Physics mode per space; latitude of the map center for flat grids in physical spaces.
+- Stacked spaces sharing their host's grid; `passage` base type.
+- Layer roles and per-space bindings; layer kinds `scalar`, `direction`, `orientation`, `categorical`; layer sets.

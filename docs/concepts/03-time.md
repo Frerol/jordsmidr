@@ -69,6 +69,8 @@ A space's astronomy can be described in two modes:
 
 A space's astronomy can also be filled from an **astronomy preset** (topic 1.8); new worlds start with Earth's values.
 
+A space in **free** physics mode (topic 1.2) may have **no astronomy** at all: it has no days or seasons of its own, its time still flows relative to absolute time, and dates in it are written in the absolute calendar or in another space's calendar. A **stacked** space inherits its host's astronomy and time flow.
+
 In physical mode, the fundamental quantities can be typed by hand or read from a **linked celestial body** (topic 1.7), with per-value overrides.
 
 By default, **absolute units use the mean solar day and the tropical year** of the main space, since those follow daily life and the seasons. The sidereal year can be chosen instead. Lunar calendars use synodic months.

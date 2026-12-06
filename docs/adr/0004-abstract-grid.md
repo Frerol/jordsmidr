@@ -1,6 +1,6 @@
 # ADR-0004: Abstract grid: flat first, equirectangular later
 
-- **Status:** Accepted
+- **Status:** Accepted (clarified by ADR-0022: the flat grid is a regional map, not the shape of the world)
 - **Date:** 2026-12-04
 
 ## Context
