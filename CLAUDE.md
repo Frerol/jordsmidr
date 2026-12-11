@@ -4,7 +4,7 @@ Instructions for AI agents (Claude Code, Codex, etc.) working in this repository
 
 ## Context
 
-Jordsmidr is a tool suite for creating and managing fantasy worlds: physical geography, political geography, history and entities (characters, factions, cultures…), all anchored in space and time. Read `README.md`, `docs/concepts/` and `docs/ARCHITECTURE.md` before structural changes. Decisions live in `docs/adr/` and the work plan in `docs/ROADMAP.md`.
+Jordsmidr is a tool suite for creating and managing fantasy worlds: physical geography, political geography, history and entities (characters, organizations, cultures…), all anchored in space and time. Read `README.md`, `docs/concepts/` and `docs/ARCHITECTURE.md` before structural changes. Decisions live in `docs/adr/` and the work plan in `docs/ROADMAP.md`.
 
 ## Language
 

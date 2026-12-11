@@ -19,11 +19,7 @@ After the core topics come an intermediate sketch of each module and the full de
 
 ## Open questions
 
-Questions raised during the core topics and deferred to a later stage:
-
-| Question | Raised in | Deferred to |
-|---|---|---|
-| Modeling religion and myth (myths as narratives, sources or their own type; pantheons, syncretism, heresies; creation myths vs. canonical history) | [05](05-truth-sources-versions.md#open-question-religion-and-myth) | Codex module sketch |
+No question is open at the moment. The question on religion and myth, raised in topic 1.5, was answered by the [codex sketch](../modules/codex.md) and recorded in [topic 1.5](05-truth-sources-versions.md#religion-and-myth).
 
 ## Permissive authoring
 
@@ -128,7 +124,7 @@ Terms defined so far. Each one points to the document that defines it.
 | Claim | A statement attributed to a source or belief holder (or unattributed), which may agree or disagree with canon | 05 |
 | Undecided canon | A matter for which the author has recorded claims but not chosen the truth | 05 |
 | Source | An entity of base type `source`: a chronicle, inscription, song, oral tradition, letter | 05 |
-| Belief holder | Any entity a claim can be attributed to: character, culture, faction, religion | 05 |
+| Belief holder | Any entity a claim can be attributed to: character, culture, organization, polity, religion | 05 |
 | Reality status | Whether an entity is canonical, legendary or undecided | 05 |
 | Mythologizes | A relation linking a legendary entity or event to the canonical one it distorts | 05 |
 | Author note | Content outside the world (reminders, rationale, references), never exported | 05 |
@@ -161,3 +157,21 @@ Terms defined so far. Each one points to the document that defines it.
 | Simple level | The part of an astronomy preset with values only (day, year, moons, obliquity, eccentricity, radius, gravity), creating no entities | 08 |
 | Full level | The optional part of an astronomy preset that creates the star system as entities | 08 |
 | Archetype | A built-in, original fictional preset that illustrates the effect of a parameter (tidally locked world, high obliquity…) | 08 |
+| Concept | The generic base type for anything without a better type (a magic system, a law, an idea); the starting point for "start generic, refine later" | codex |
+| Structure | A building or construction (castle, temple, bridge, road), with a class and a temporal condition | codex |
+| Route | A named way used for a purpose (trade, pilgrimage, migration), drawn or derived from ordered segments; distinct from the roads it uses | codex |
+| Species | A kind of being, biologically, with optional lifespan, age of adulthood, range and gender list | codex |
+| Culture | A people's shared way of life; a belief holder with customs, naming conventions and preferred calendars | codex |
+| Religion | A system of belief and practice; venerates entities, splits and merges through lineage | codex |
+| Language | A language or dialect, written in scripts, with families through lineage | codex |
+| Script | A writing system shared by languages; a built-in user type extending concept | codex |
+| Artifact | A specific, unique object, which moves, changes owner and has a temporal condition | codex |
+| Object kind | A kind of made or harvested thing (longsword, wine) of which artifacts are instances | codex |
+| Material | A substance (iron, silk, salt), produced by places and carried by routes | codex |
+| Disease | An affliction (disease, curse, blight) affecting species; outbreaks are events | codex |
+| Observance | A recurring day or season (festival, holy day, fast) observed by groups, on dates given by a recurrence rule | codex |
+| Veneration | A relation from a religion, culture, organization or character to a venerated entity, with a role | codex |
+| Myth | A source told by cultures and religions, with claims and legendary events as content and versions | codex |
+| Condition | Temporal state of an artifact or structure: intact, damaged, broken, ruined | codex |
+| Mention | A link to an entity inside body text, stored by id, with an automatic or author label | codex |
+| Visibility block | A paragraph of an entity's body with a more restricted visibility than the page | codex |

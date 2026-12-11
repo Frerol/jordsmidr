@@ -2,7 +2,7 @@
 
 This document describes the core, the data contracts and the code organization. The concepts it implements are defined in [`concepts/`](concepts/), and the decisions behind it are in [`adr/`](adr/).
 
-> **Pending revision.** This document predates the conceptual model (topics 1.1–1.8) and ADRs 0016–0025, and will be rewritten at the end of the module sketches. Where they disagree (several spaces, sea level per space, dates stored as written, layer roles and kinds, among others), the concepts and the ADRs prevail.
+> **Pending revision.** This document predates the conceptual model (topics 1.1–1.8), the module sketches and ADRs 0016–0028, and will be rewritten at the end of the module sketches. Where they disagree (several spaces, sea level per space, dates stored as written, layer roles and kinds, among others), the concepts and the ADRs prevail.
 
 ## Principles
 

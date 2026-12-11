@@ -50,7 +50,11 @@ Before any code, the core concepts are defined in [`concepts/`](concepts/).
 - [ ] Switching between stacked levels, with the host's outline as an overlay
 
 ## M4 — Entities (codex)
-- [ ] Entity type schemas in the core (place, character, faction, culture, religion…)
+- [ ] Entity base type schemas in the core (codex sketch, proposal 1), with `class` fields and body templates
+- [ ] User entity and relation types in `types/` with inheritance, typed fields and data-preserving type changes (ADR-0026); built-in user type presets ("Myth", "Pantheon", "Script", "House")
+- [ ] Codex relation types (family with derived siblings, office, species, culture, language, religion, things, observances, diseases, materials, routes)
+- [ ] Character field groups (identity, physical, social, health, abilities, personality), species gender lists and the lifespan check on lived time
+- [ ] Mentions by id with automatic and author labels, backlinks and stub creation (ADR-0028)
 - [ ] Quantities with units and unit table in the core (ADR-0017)
 - [ ] Reading and writing Markdown entities with frontmatter, byte-exact round trip
 - [ ] Typed relations and validation (broken links, duplicate IDs)
@@ -59,7 +63,7 @@ Before any code, the core concepts are defined in [`concepts/`](concepts/).
 - [ ] Entity editor in the application
 - [ ] Entities with a location shown on the map
 - [ ] Zoom generalization with `min_scale`
-- [ ] Visibility field and filters
+- [ ] Visibility on entities, relations, claims, field values and body blocks, with filtered views and exports (ADR-0027)
 - [ ] Passages between spaces
 - [ ] Features tool: suggested islands, lakes, rivers, peaks and ranges, matched by overlap across regenerations, with persisted dismissals
 

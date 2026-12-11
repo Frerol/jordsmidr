@@ -29,6 +29,9 @@ Each structural decision is recorded in a short file with context, decision, con
 | [0023](0023-stacked-spaces-and-passages.md) | Stacked spaces and passages | Accepted |
 | [0024](0024-dates-stored-as-written.md) | Dates stored as written, with a computed interval | Accepted |
 | [0025](0025-sea-level-per-space.md) | Sea level as a temporal property of each space | Accepted |
+| [0026](0026-user-types-in-toml.md) | User types defined in TOML, with inheritance, and type changes that never delete data | Accepted |
+| [0027](0027-visibility-below-the-entity.md) | Visibility blocks and visibility below the entity | Accepted |
+| [0028](0028-mentions-store-ids.md) | Mentions in text store entity ids | Accepted |
 
 ## Template
 
