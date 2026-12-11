@@ -10,10 +10,10 @@ What sets it apart is that **everything has a place and a date**. Geography is r
 
 | Module | What it does |
 |---|---|
-| **Physical geography** | Generates and processes data: orography from a rough heightmap, plate tectonics, a bridge to external hydrology tools, climate |
+| **Physical geography** | Generates and processes data: orography from a rough heightmap (surface and underground), plate tectonics, a bridge to external hydrology tools, climate, and an optional star system builder (orrery) |
 | **Political geography** | Polities, borders that change over time, settlements, roads |
 | **Chronicle** | Custom calendars (several per world), eras, events, timeline |
-| **Codex** | Author-written entities: characters, factions, cultures, religions, species, artifacts, linked to each other, to places and to dates |
+| **Codex** | Author-written entities: characters, organizations, cultures, religions, languages, species, artifacts, linked to each other, to places and to dates |
 
 Automatic generation of names and text is not ruled out, but it comes after the core.
 

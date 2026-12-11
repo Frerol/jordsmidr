@@ -24,7 +24,7 @@ From it, the system **computes an uncertainty interval** on the internal scale: 
 ### Intervals
 A **time interval** (an entity's existence, a value's validity, an event's duration) has a start date and an end date. Either end can be open. Each end is a date as above, with its own uncertainty.
 
-This refines ADR-0008, which stored dates directly on the internal scale. ADR-0008 will be updated when the architecture is revised.
+This refines ADR-0008, which stored dates directly on the internal scale; the refinement is recorded in ADR-0024.
 
 ## 2. Absolute time and local time
 
@@ -66,6 +66,12 @@ A planet makes one more rotation relative to the stars than relative to its sun 
 A space's astronomy can be described in two modes:
 - **Physical mode**: the author enters the fundamental quantities (rotation period, orbital period, direction of rotation, precession period, and each moon's orbital period), and the system **derives** the mean solar day, the tropical year, the number of solar days per year and each moon's synodic month.
 - **Simple mode**: the author enters the solar day and the year in solar days directly ("24 h day, 365.25-day year"). Physical mode is optional and can be adopted later.
+
+In physical mode, the fundamental quantities can be typed by hand or read from a **linked celestial body** (topic 1.7), with per-value overrides.
+
+A space's astronomy can also be filled from an **astronomy preset** (topic 1.8); new worlds start with Earth's values.
+
+A space in **free** physics mode (topic 1.2) may have **no astronomy** at all: it has no days or seasons of its own, its time still flows relative to absolute time, and dates in it are written in the absolute calendar or in another space's calendar. A **stacked** space inherits its host's astronomy and time flow.
 
 By default, **absolute units use the mean solar day and the tropical year** of the main space, since those follow daily life and the seasons. The sidereal year can be chosen instead. Lunar calendars use synodic months.
 
@@ -117,6 +123,8 @@ A calendar can define:
 - **lunar and lunisolar** schemes through arithmetic cycle rules (alternating 29- and 30-day months, an extra month every N years);
 - **year numbering**: starting year, whether a year zero exists, a label for years before the start ("before the Founding");
 - **eras** (section 5).
+
+Ready-made calendars such as the Gregorian and Julian ones are available as **calendar presets** (topic 1.8).
 
 Calendars that require real astronomical simulation (months that begin on the observation of the new moon, for example) are out of scope for now.
 

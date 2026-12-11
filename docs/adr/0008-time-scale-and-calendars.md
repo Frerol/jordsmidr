@@ -1,6 +1,6 @@
 # ADR-0008: Single time scale with several calendars
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by ADR-0024: dates stored as written; day length comes from astronomy)
 - **Date:** 2026-12-04
 
 ## Context

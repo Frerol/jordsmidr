@@ -12,16 +12,14 @@ Each topic is discussed, decided and recorded before the corresponding code is w
 | 1.4 Relations and events | [04-relations-events.md](04-relations-events.md) | Decided |
 | 1.5 Truth, sources and versions | [05-truth-sources-versions.md](05-truth-sources-versions.md) | Decided |
 | 1.6 Provenance and data lifecycle | [06-provenance-lifecycle.md](06-provenance-lifecycle.md) | Decided |
+| 1.7 Celestial bodies and star systems | [07-celestial-bodies.md](07-celestial-bodies.md) | Decided |
+| 1.8 Presets | [08-presets.md](08-presets.md) | Decided |
 
 After the core topics come an intermediate sketch of each module and the full design of orography and the hydrology bridge. Finally, the architecture and the ADRs are revised with whatever changed.
 
 ## Open questions
 
-Questions raised during the core topics and deferred to a later stage:
-
-| Question | Raised in | Deferred to |
-|---|---|---|
-| Modeling religion and myth (myths as narratives, sources or their own type; pantheons, syncretism, heresies; creation myths vs. canonical history) | [05](05-truth-sources-versions.md#open-question-religion-and-myth) | Codex module sketch |
+No question is open at the moment. The question on religion and myth, raised in topic 1.5, was answered by the [codex sketch](../modules/codex.md) and recorded in [topic 1.5](05-truth-sources-versions.md#religion-and-myth).
 
 ## Permissive authoring
 
@@ -37,6 +35,7 @@ Authors build a world gradually: they think of characteristics and relations a l
 4. **Start generic, refine later.** A relation can start as a generic `related_to` and get a type later; a generic entity type can be swapped for a more specific one; mentioning an unknown name in text offers to create a stub on the spot, without leaving the writing.
 5. **Restructuring is easy and reversible.** Changing type, promoting a relation to an entity, merging, splitting, anchoring and unanchoring are first-class operations. Every edit can be undone.
 6. **Complexity on demand.** The interface shows simple fields first. Date precision, anchors, calendars and time flow appear only when the author looks for them.
+7. **The author can protect their own data.** Any value can be **locked** by the author against accidental change; values with world-wide consequences explain those consequences in place when edited unlocked. The system never imposes a lock; only the author sets and lifts it (topic 1.6, ADR-0016).
 
 ## Calm interface
 
@@ -64,11 +63,13 @@ Terms defined so far. Each one points to the document that defines it.
 | User type | A type created by the author that extends a base type | 01 |
 | Facet | A set of properties that a type adds to the common base | 01 |
 | Name | A designation of an entity, with period, culture and kind | 01 |
+| Primary name | The name shown when no date or culture in focus selects another | 01 |
 | Existence | The interval during which an entity exists in the world | 01 |
 | Temporal property | A property whose value changes over time, as a list of values with intervals | 01 |
 | Lineage | Relations of historical continuity between entities: succession, split, merger | 01 |
 | Alias | The identifier of an entity absorbed when merging duplicates, which keeps resolving to the surviving entity | 01 |
 | Broken reference | A reference to a deleted or nonexistent entity | 01 |
+| Trash | Where deleted entities go, restorable; references to them become broken references | 01 |
 | Stub | An entity created with only a name and type, so it can be referenced before it is written | 01 |
 | Geometry | Optional facet with the shape an entity occupies: point, line, area or multi-part | 02 |
 | Derived presence | An area computed from an entity's relations, for entities without their own geometry | 02 |
@@ -78,8 +79,20 @@ Terms defined so far. Each one points to the document that defines it.
 | Administrative membership | A temporal relation of belonging, independent of geography | 02 |
 | Patch | A layer covering part of another layer, storing a difference, with a validity interval | 02 |
 | Effective layer | A layer plus the patches valid on a given date | 02 |
+| Physics mode | Whether the laws of physics apply in a space: `physical` (default) or `free` | 02 |
+| Free space | A space where physical checks are silent, physical tools are not offered by default (they can still be run) and astronomy is optional (astral plane, fae realm, disc world) | 02 |
+| Flat grid | A regional map of a world in meters; it says nothing about the world's shape | 02 |
+| Stacked space | A space declared below a host space, sharing its grid; an underground level | 02 |
+| Host space | The space a stacked space lies below, from which it inherits grid, body, astronomy and time flow | 02 |
+| Passage | An entity connecting two locations, usually in different spaces: cave mouth, shaft, portal | 02 |
+| Role | The meaning a layer fills for tools (terrain, river mask, insolation…), with an expected layer kind | 02 |
+| Role binding | Which layer fills a role in a space | 02 |
+| Layer kind | The nature of a layer's values: height, mask, scalar, direction, orientation, categorical | 02 |
+| Layer set | An ordered group of layers of the same kind handled as one, such as the climate months | 02 |
 | Date | A point in time as written by the author (calendar, fields, precision), with a computed uncertainty interval | 03 |
 | Time interval | A start and an end date, either of which can be open | 03 |
+| Epoch | The author-chosen moment that is zero on the internal time scale | 03 |
+| Absolute units | The lengths of the absolute day and year; constants that follow the main space's reference astronomy by default | 03 |
 | Absolute time | World-level time scale that governs every space; the supreme reference on which every event is placed | 03 |
 | Main space | The space whose reference astronomy provides the default absolute units | 03 |
 | Reference astronomy | The canonical day and year lengths of a space; the main space's provides the default absolute units | 03 |
@@ -97,7 +110,7 @@ Terms defined so far. Each one points to the document that defines it.
 | Present | The current moment of a narrative, or the world's default, used by views | 03 |
 | Permissive authoring | The principle that nothing blocks editing; rules are either structural guarantees or content checks that warn | README |
 | Structural guarantee | A rule the system ensures by itself, which never fails because of an author's action | README |
-| Content check | A rule that only produces a warning in the issues panel | README |
+| Content check | A rule that only reports an issue to review, never blocking | README |
 | Unresolved value | A value that cannot be computed (an anchor cycle, for example), shown as such while everything else keeps working | README |
 | Relation | A typed fact linking a source and a target entity, with optional interval, attributes and note, and its own identifier | 04 |
 | Relation type | Definition of a relation's allowed source and target, cardinality, symmetry, display names and temporality | 04 |
@@ -111,7 +124,7 @@ Terms defined so far. Each one points to the document that defines it.
 | Claim | A statement attributed to a source or belief holder (or unattributed), which may agree or disagree with canon | 05 |
 | Undecided canon | A matter for which the author has recorded claims but not chosen the truth | 05 |
 | Source | An entity of base type `source`: a chronicle, inscription, song, oral tradition, letter | 05 |
-| Belief holder | Any entity a claim can be attributed to: character, culture, faction, religion | 05 |
+| Belief holder | Any entity a claim can be attributed to: character, culture, organization, polity, religion | 05 |
 | Reality status | Whether an entity is canonical, legendary or undecided | 05 |
 | Mythologizes | A relation linking a legendary entity or event to the canonical one it distorts | 05 |
 | Author note | Content outside the world (reminders, rationale, references), never exported | 05 |
@@ -125,5 +138,40 @@ Terms defined so far. Each one points to the document that defines it.
 | Importer | A tool that converts data from another program into entities and layers, keeping external identifiers | 06 |
 | External identifier | The identifier of an imported item in its source program, used to update instead of duplicate on re-import | 06 |
 | Migration | An offered, backed-up, deterministic conversion of a project to a newer schema version | 06 |
+| Data at risk | Unreadable files, git conflicts and pending migrations: the only issues reported proactively, once | 06 |
 | Work in progress | Stubs, drafts and stale data: normal states listed apart from issues | 06 |
 | Accepted issue | An issue the author marked as intentional, hidden from the default view | 06 |
+| Far-reaching value | A value whose change affects the whole world (absolute units, epoch, calendar definitions, grid size); edits explain their consequences in place | 06 |
+| Lock | An author-set protection making a value or element read-only in the application and skipped by tools, until the author lifts it | 06 |
+| Celestial body | An entity of base type `celestial_body` (star, planet, moon, asteroid, comet), with optional orbit and physical body facets | 07 |
+| Body class | The kind of a celestial body (star, planet, dwarf planet, moon, asteroid, comet), stored as a field | 07 |
+| Orbit | Facet with a body's parent and orbital elements | 07 |
+| Physical body | Facet with a body's mass, radius or composition, albedo, rotation and obliquity | 07 |
+| Star system | An optional entity grouping celestial bodies, with a name and an age; circumbinary planets orbit it | 07 |
+| Linked body | The celestial body whose surface a space represents; the space's physical astronomy is read from it | 07 |
+| Quantity with unit | A physical value stored as written, with an explicit unit, converted to SI only for computation | 07 |
+| Computed value | A value calculated from others; cheap ones are not persisted, only their inputs and overrides | 07 |
+| Override | A value written by the author in place of a computed or inherited one; it always wins | 07 |
+| Preset | A named, versioned bundle of values of one kind (astronomy, calendar) that the author copies into the world | 08 |
+| Origin record | Informative note of which preset and version a world's values were copied from; affects no computation | 08 |
+| Simple level | The part of an astronomy preset with values only (day, year, moons, obliquity, eccentricity, radius, gravity), creating no entities | 08 |
+| Full level | The optional part of an astronomy preset that creates the star system as entities | 08 |
+| Archetype | A built-in, original fictional preset that illustrates the effect of a parameter (tidally locked world, high obliquity…) | 08 |
+| Concept | The generic base type for anything without a better type (a magic system, a law, an idea); the starting point for "start generic, refine later" | codex |
+| Structure | A building or construction (castle, temple, bridge, road), with a class and a temporal condition | codex |
+| Route | A named way used for a purpose (trade, pilgrimage, migration), drawn or derived from ordered segments; distinct from the roads it uses | codex |
+| Species | A kind of being, biologically, with optional lifespan, age of adulthood, range and gender list | codex |
+| Culture | A people's shared way of life; a belief holder with customs, naming conventions and preferred calendars | codex |
+| Religion | A system of belief and practice; venerates entities, splits and merges through lineage | codex |
+| Language | A language or dialect, written in scripts, with families through lineage | codex |
+| Script | A writing system shared by languages; a built-in user type extending concept | codex |
+| Artifact | A specific, unique object, which moves, changes owner and has a temporal condition | codex |
+| Object kind | A kind of made or harvested thing (longsword, wine) of which artifacts are instances | codex |
+| Material | A substance (iron, silk, salt), produced by places and carried by routes | codex |
+| Disease | An affliction (disease, curse, blight) affecting species; outbreaks are events | codex |
+| Observance | A recurring day or season (festival, holy day, fast) observed by groups, on dates given by a recurrence rule | codex |
+| Veneration | A relation from a religion, culture, organization or character to a venerated entity, with a role | codex |
+| Myth | A source told by cultures and religions, with claims and legendary events as content and versions | codex |
+| Condition | Temporal state of an artifact or structure: intact, damaged, broken, ruined | codex |
+| Mention | A link to an entity inside body text, stored by id, with an automatic or author label | codex |
+| Visibility block | A paragraph of an entity's body with a more restricted visibility than the page | codex |

@@ -21,10 +21,14 @@ Rules:
 
 Layers already record provenance in their metadata (ARCHITECTURE.md).
 
+**Exception: cheap computed values.** Values that are cheap to compute from other data (a planet's gravity, an orbital period) are not persisted at all, so they carry no provenance: files keep only their inputs and the author's overrides (topic 1.7, ADR-0018). Provenance applies to persisted data, such as layers and derived geometries.
+
 ## 2. Manual edits on generated data
 
 ### Layers
 **Generated layers are never edited in place.** Every manual edit on a generated layer goes to a **manual patch** (the patch concept from topic 1.2, storing a difference). When the tool runs again, the layer is replaced and the patch keeps applying on top. Manual touch-ups survive regeneration with no questions asked.
+
+How tool outputs relate to layer roles (replacing a tool's own output, offering a switch when a different layer is produced for a bound role, updating a re-imported layer) is defined in topic 1.2, section 11, and ADR-0020. Locked layers are never replaced.
 
 ### Entities and geometries
 A generated, imported or derived element that the author edits is marked as **edited**. When regenerating, re-deriving or re-importing, the system never silently overwrites it: for each edited element, it asks whether to keep the edit, replace it, or show the difference to decide.
@@ -79,9 +83,34 @@ A world is a folder: the author can edit entities in Obsidian or a text editor, 
 - A file that cannot be read (broken syntax, git conflict markers) is **never deleted or overwritten**. It shows as an unreadable file, pointing to the line of the problem, until fixed.
 - Git merge conflicts are detected and presented as such.
 
+## 8. Author locks
+
+Some values have consequences far beyond the element that holds them. The author can protect any value against accidental change with a **lock**.
+
+### Far-reaching values
+The system marks certain values as **far-reaching**, because changing them affects the whole world:
+- the main space's reference astronomy and the absolute units (topic 1.3), including the inputs of a linked celestial body that feed them (topic 1.7);
+- the world epoch;
+- the definition of a calendar (changing it changes the absolute moment of every date written in it);
+- the dimensions and cell size of a grid;
+- the layer bound to a role (topic 1.2, section 11; ADR-0020), since everything that reads the role depends on it.
+
+When the author edits an **unlocked** far-reaching value, the field shows an in-context explanation of the consequences ("this changes the length of the absolute day; dates in 3 calendars will move"), with a shortcut to lock it. No dialog, no confirmation, no notification.
+
+### Locks
+- A lock is set **by the author**, on any value, on a whole entity, on a calendar, or on a world or space setting. Far-reaching values are suggested candidates, but nothing is locked by default.
+- A locked value is **read-only in the application** until the author unlocks it. Unlocking is a single deliberate action in place, and locking and unlocking can be undone like any edit.
+- **Tools never overwrite locked data.** Regeneration, re-derivation and re-import skip locked elements and list them in the run summary.
+- Locking a **computed** value (topic 1.7) pins it: its current value becomes an override.
+- Locks are stored in the files (as a sorted list of locked fields, or a flag for the whole element), so they travel with the world through sync and git.
+- A lock is **a protection against accidents, not access control**. Anyone can edit the files outside the program. If a locked value changes outside the program, the change is kept and a note on the element says so.
+
+Locks are consistent with permissive authoring: the system itself still never refuses an edit; only the author restricts their own data, and only the author lifts that restriction (ADR-0016).
+
 ## Impact on the architecture
 
 To be revised at the end of the module sketches:
+- Far-reaching value marks, in-context consequence explanations, author locks stored in files, tools skipping locked data.
 - Provenance records on entities, geometries and values (absent means manual); no timestamps in files.
 - Manual patch layers created automatically when editing a generated layer.
 - "Edited" flag on generated, imported and derived elements; keep/replace/compare on regeneration.

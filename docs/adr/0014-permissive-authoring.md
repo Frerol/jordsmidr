@@ -1,6 +1,6 @@
 # ADR-0014: Permissive authoring: nothing blocks editing
 
-- **Status:** Accepted (severity levels amended by ADR-0015)
+- **Status:** Accepted (severity levels amended by ADR-0015; author locks added by ADR-0016)
 - **Date:** 2026-12-04
 
 ## Context
@@ -12,7 +12,7 @@ The conceptual model defines many consistency rules: intervals within an entity'
 - **Nothing blocks editing.** Saving is never refused because content is incomplete, contradictory or breaks a rule.
 - Rules are split into:
   - **structural guarantees**, ensured by the system itself (unique generated identifiers, alias resolution, valid files), which never fail because of an author's action;
-  - **content checks**, which produce warnings in an issues panel with a severity (error, warning, info).
+  - **content checks**, which produce warnings in an issues panel with a severity (error, warning, info; renamed review, suggestion and note by ADR-0015).
 - Values that cannot be computed (an anchor cycle, for example) are shown as **unresolved**; everything else keeps working.
 - Creating an entity requires only a type and a name.
 - Generic forms (`related_to` relations, generic types, stubs created from text mentions) can be refined later.

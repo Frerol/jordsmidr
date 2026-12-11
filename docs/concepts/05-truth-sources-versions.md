@@ -20,7 +20,7 @@ Canon can stay **undecided**: the author records several claims and has not chos
 ## 2. Sources and attribution
 
 - **Source** is a base entity type: a chronicle, an inscription, a song, an oral tradition, a letter. It can have an author (a character), a writing date, a language and an optional reliability (section 7).
-- A claim can be attributed to **a source or any entity that can hold beliefs**: a character, a culture, a faction, a religion.
+- A claim can be attributed to **a source or any entity that can hold beliefs**: a character, a culture, an organization, a polity, a religion.
 - A claim can also be **unattributed** ("it is said that…"). This is a legitimate way to record a rumor and produces no warning.
 
 This makes it possible to ask "what do the dwarves believe about the War of Orm?" or "where does the Chronicle of Hald contradict canon?".
@@ -74,26 +74,23 @@ Edit history and undo are covered by ADR-0014 and by git.
 
 Sources and claims can have an optional **reliability**: a simple scale (high, medium, low, unknown) plus free text ("written by the victor; inflates the enemy's numbers"). It is information for the author and for filters only. The system does not compute a "probable truth" from it.
 
-## Open question: religion and myth
+## Religion and myth
 
-Myths and legends are usually religious elements. How to model them is deferred to the module sketches, together with the codex (religions, cultures, pantheons). Pieces already available:
-- a religion is an entity and a **belief holder**: its account of creation is a set of claims attributed to it;
-- sacred texts are **sources**;
-- deities have a **reality status**: in a fantasy world they may actually exist (canonical, acting in the world) or not, and a real deity can still be the subject of false myths;
-- divine realms can be **spaces**, with their own time flow;
-- religious calendars (holy days, festivals) are **calendars** of a culture.
-
-Questions to answer then:
-- Is a myth a narrative, a source, or a type of its own?
-- How to represent pantheons, syncretism (two religions merging deities) and heresies (divergent versions of the same religion)?
-- How do creation myths coexist with the canonical history of the world (for example, an epoch at the formation of the main planet)?
+Decided in the [codex sketch](../modules/codex.md#3-religion-and-myth-answer-to-the-open-question-of-topic-15), with no new mechanism:
+- **Veneration is a relation**: `venerates` links a religion, culture, organization or character to any entity (a god who is a character, the sun, a river, an emperor), with a role (deity, saint, spirit, ancestor, hero, demon or other) and a validity interval. Whether a deity exists is its reality status.
+- **Pantheons** are what a religion venerates, grouped by role; a named pantheon with its own history is an organization of the built-in user type "Pantheon".
+- **Syncretism** is a claim of `same_as` attributed to a religion; `same_as` never merges data.
+- **Schisms, heresies and reforms** are lineage: `split_from`, `formed_from`, `succeeds`.
+- **A myth is a source** (built-in user type "Myth"), not a narrative: its content is claims and legendary events, its holders are the cultures and religions that tell it, and its versions are linked by `version_of`.
+- **Creation myths and canonical history** coexist through reality status: legendary events linked by `mythologizes` when the myth is false, canonical events (possibly before the epoch) when it is true, undecided canon when the author has not chosen.
+- Divine realms are spaces, usually free; sacred texts are sources; holy days and festivals are **observances**, falling on dates given by a recurrence rule in a calendar.
 
 ## Impact on the architecture
 
 To be revised at the end of the core topics:
 - Claim records: target (entity, property, relation, existence), asserted value, optional attribution, optional reliability, its own identifier.
 - `source` base type; any entity can be a claim holder.
-- Reality status on every entity; `mythologizes` relation type.
+- Reality status on every entity; `mythologizes` relation type; `venerates`, `same_as` and `version_of` (codex sketch).
 - Author notes attachable to any element, excluded from world queries and exports.
 - Narrative divergences applied on top of canon when a narrative is active; promote-to-canon operation.
 - Draft state on any element, excluded from views by default.

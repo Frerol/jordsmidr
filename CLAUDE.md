@@ -4,7 +4,7 @@ Instructions for AI agents (Claude Code, Codex, etc.) working in this repository
 
 ## Context
 
-Jordsmidr is a tool suite for creating and managing fantasy worlds: physical geography, political geography, history and entities (characters, factions, cultures…), all anchored in space and time. Read `README.md`, `docs/concepts/` and `docs/ARCHITECTURE.md` before structural changes. Decisions live in `docs/adr/` and the work plan in `docs/ROADMAP.md`.
+Jordsmidr is a tool suite for creating and managing fantasy worlds: physical geography, political geography, history and entities (characters, organizations, cultures…), all anchored in space and time. Read `README.md`, `docs/concepts/` and `docs/ARCHITECTURE.md` before structural changes. Decisions live in `docs/adr/` and the work plan in `docs/ROADMAP.md`.
 
 ## Language
 
@@ -25,14 +25,14 @@ Jordsmidr is a tool suite for creating and managing fantasy worlds: physical geo
 - **Algorithm separate from I/O**: the algorithm is a pure function; the project adapter handles reading, writing and provenance.
 - **Do not implement full hydrology.** Rivers come from external tools; here they are only exported, imported and managed.
 - **Realistic enough, not extreme.** Prefer simple, fast solutions.
-- **Determinism**: every random process takes a `seed`, derived from the world seed and the tool name.
+- **Determinism**: every random process takes a `seed`, derived from the world seed, the tool name and the space (and the grid, for detail areas).
 - **Parameters in `world.toml`**, not hard-coded, with documented defaults.
-- **Elevations in meters, float32, signed.** Internal rasters are float32 TIFF + `.layer.json`. 16-bit PNG/RAW only for export.
+- **Elevations in meters, float32, signed.** Internal rasters are float32 TIFF + `.layer.json` (two bands for directions and orientations, integer TIFF for categorical layers; ADR-0021). 16-bit PNG/RAW only for export.
 - **World coordinates** (meters on the flat grid, degrees on the spherical one) in vectors and entities, never pixels. On the flat grid: x points east, y points north, origin at the bottom-left corner.
 - **Entities**: one Markdown file per entity, identified by a stable UUID. The files are the source of truth; the SQLite index is a cache.
-- **Dates** on the internal scale (seconds since the world epoch) with a precision. Calendars are conversions.
-- **Stale layers only produce warnings**: never block or automatically redo anything.
-- **Permissive authoring** (ADR-0014): never refuse an edit because content is incomplete or inconsistent. Only structural guarantees are enforced; every other rule is a check that reports issues. Computations must handle missing, contradictory and unresolved inputs.
+- **Dates** are stored as written (calendar, fields, precision); their interval on the internal scale (seconds since the world epoch) is computed, never stored as the truth (ADR-0024). Calendars are conversions.
+- **Stale layers are only flagged** (as work in progress): never block or automatically redo anything.
+- **Permissive authoring** (ADR-0014): never refuse an edit because content is incomplete or inconsistent. Only structural guarantees are enforced; every other rule is a check that reports issues. Computations must handle missing, contradictory and unresolved inputs. The only restriction on editing is an author lock, set and lifted by the author (ADR-0016).
 - **Calm interface** (ADR-0015): no notifications, pop-ups, toasts, sounds or alarming counters. Issues are shown in context and in a panel the user opens; only data at risk is reported proactively, once, without blocking.
 - **Deterministic writing** of text files (sorted keys, fixed formatting).
 - **Versioned schemas**: a format change requires a new `schema_version` and a migration.

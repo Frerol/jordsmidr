@@ -14,7 +14,7 @@ A **space** is a surface with its own geometry (base grid, detail areas, layers)
 - Every entity location states which space it is in.
 - The timeline is single for the whole world, regardless of space.
 
-**Implementation:** the model supports several spaces from the start; the first implementation supports only one.
+**Implementation:** the model supports several spaces from the start, and so does the first implementation, including spaces stacked below a host (topic 1.2, section 9).
 
 ## 2. Fields and entities
 
@@ -38,7 +38,7 @@ Every entity has:
 - a **type**;
 - **names** (section 5);
 - **existence**: the interval during which it exists in the world, possibly with open ends;
-- **visibility**: public, game master or private;
+- **visibility**: public, game master or private; relations, claims, field values and blocks of the body can be more restricted than the entity (ADR-0027);
 - free **tags**;
 - **free text** written by the author.
 
@@ -48,8 +48,16 @@ Each type adds **facets**: sets of properties with their own meaning, such as ge
 
 ## 4. Types
 
-- **Base types** are defined by the core and have a meaning known to the tools (for example: place, geographic feature, settlement, polity, territorial unit, organization, character, event). The final list comes out of the following topics and the module sketches.
-- **User types** extend exactly one base type and can add their own fields. "Duchy" extends polity; "Order of knighthood" extends organization.
+- **Base types** are defined by the core and have a meaning known to the tools. The final list, decided in the [codex sketch](../modules/codex.md#1-final-list-of-base-types), is:
+  - places: `place`, `geographic_feature`, `settlement`, `structure`, `territorial_unit`, `passage`, `route`;
+  - physical world: `celestial_body`, `star_system`, `tectonic_plate`;
+  - beings: `character`, `species`;
+  - groups: `polity`, `organization`, `culture`;
+  - belief and knowledge: `religion`, `language`, `source`;
+  - things: `artifact`, `object_kind`, `material`, `disease`;
+  - time: `event`, `period`, `narrative`, `observance`;
+  - anything else: `concept`, the generic starting point.
+- **User types** extend one base type, directly or through another user type, and can add their own fields. "Duchy" extends polity; "Order of knighthood" extends organization. They are defined in the world's `types/` folder (ADR-0026).
 
 **Invariants**
 - Tools treat an entity of a user type as its base type.
